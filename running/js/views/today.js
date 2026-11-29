@@ -6,8 +6,9 @@ import { formatDate, workoutAmount, paceRange, PACE_NAMES, PHASE_NAMES, formatNu
 import { SPORT_NAMES, activityRow, linkedRows, weekStrip, segmentList } from './common.js';
 import { linkedSessions, hasUnlinkedMatch } from '../links.js';
 import { renderMarkdown } from '../markdown.js';
+import { moveSession } from './move-dialog.js';
 
-const ACTION_DONE = { done: 'Marked as done', skip: 'Skipped', move_tomorrow: 'Moved to tomorrow', undo_status: 'Status reset' };
+const ACTION_DONE = { done: 'Marked as done', skip: 'Skipped', undo_status: 'Status reset' };
 
 /**
  * What counts for the session, with the way to change it; or, when nothing counts but a session
@@ -48,7 +49,7 @@ function workoutCard(w, paces, day) {
       ${actionable
         ? html`<button type="button" class="btn btn--primary" data-action="done">Done</button>
                <button type="button" class="btn" data-action="skip">Skip</button>
-               <button type="button" class="btn" data-action="move_tomorrow">Move to tomorrow</button>`
+               <button type="button" class="btn" data-move aria-haspopup="dialog">Move…</button>`
         : html`<button type="button" class="btn btn--quiet" data-action="undo_status">Undo status</button>`}
     </div>`}
   </article>`;
@@ -143,10 +144,7 @@ export async function render(el, ctx) {
       try {
         const res = await api.post(`/api/workouts/${encodeURIComponent(id)}/action`, { action });
         const updated = res && res.workout;
-        if (action === 'move_tomorrow') {
-          // The workout leaves today; refetch so tomorrow shows it too.
-          wk = await api.get('/api/week');
-        } else if (updated) {
+        if (updated) {
           for (const d of wk.days) d.workouts = d.workouts.map(w => (w.id === updated.id ? updated : w));
         }
         toast(ACTION_DONE[action] || 'Saved', { kind: 'ok' });
@@ -155,6 +153,16 @@ export async function render(el, ctx) {
         toast(e.message, { kind: 'error' });
       }
     })));
+
+    // Move… opens the calendar; the session leaves today, so the week is read again to show it on its day.
+    el.querySelectorAll('[data-move]').forEach(btn => btn.addEventListener('click', async () => {
+      const w = (day.workouts || []).find(x => x.id === btn.closest('[data-id]').dataset.id);
+      if (!w || !(await moveSession(btn, w, { today }))) return;
+      try { wk = await api.get('/api/week'); } catch { /* it moved; the next visit reads the week again */ }
+      if (!ctx.isCurrent()) return;
+      draw();
+      el.focus({ preventScroll: true }); // the button is gone with the card: focus goes to the page, as on arrival
+    }));
 
     const form = el.querySelector('#checkin');
     const sor = form.querySelector('#soreness');

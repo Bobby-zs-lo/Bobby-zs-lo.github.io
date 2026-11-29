@@ -3,15 +3,16 @@
 // #/workout/<id>?link=1 opens straight into that choice.
 import { html, raw, mount } from '../dom.js';
 import { api } from '../api.js';
-import { getPlan, getPaces } from '../store.js';
+import { getPlan, getPaces, getState } from '../store.js';
 import { buildHash } from '../router.js';
 import { loading, errorState, statusChip, toast, busy } from '../ui.js';
-import { formatDate, workoutAmount, paceRange, PACE_NAMES, PHASE_NAMES } from '../format.js';
+import { formatDate, workoutAmount, paceRange, PACE_NAMES, PHASE_NAMES, copenhagenToday } from '../format.js';
 import { SPORT_NAMES, segmentList } from './common.js';
 import { actualSection, wireActual } from './workout-links.js';
 import { renderMarkdown } from '../markdown.js';
+import { moveSession } from './move-dialog.js';
 
-const ACTION_DONE = { done: 'Marked as done', skip: 'Skipped', move_tomorrow: 'Moved to tomorrow', undo_status: 'Status reset' };
+const ACTION_DONE = { done: 'Marked as done', skip: 'Skipped', undo_status: 'Status reset' };
 
 const KIND_NOTES = {
   easy: 'Easy running is the base of everything. About 80% of your weekly kilometres belong here, and running them too fast is the most common way to stall progress.',
@@ -120,7 +121,7 @@ export async function render(el, ctx, { quiet = false } = {}) {
       ${actionable
         ? html`<button type="button" class="btn btn--primary" data-action="done">Done</button>
                <button type="button" class="btn" data-action="skip">Skip</button>
-               <button type="button" class="btn" data-action="move_tomorrow">Move to tomorrow</button>`
+               <button type="button" class="btn" data-move aria-haspopup="dialog">Move…</button>`
         : html`<button type="button" class="btn btn--quiet" data-action="undo_status">Undo status</button>`}
     </div>
   `);
@@ -136,6 +137,19 @@ export async function render(el, ctx, { quiet = false } = {}) {
         render(el, again);
       } catch (ex) { toast(ex.message, { kind: 'error' }); }
     }));
+  });
+
+  // Move… opens the calendar. The session keeps its id on its new day, so this page draws it again.
+  const mover = el.querySelector('#workout-actions [data-move]');
+  if (mover) mover.addEventListener('click', async () => {
+    // The server's today, as Today uses; the phone's own date only when the state cannot be read.
+    const today = await getState().then(st => st.today, () => copenhagenToday());
+    if (!(await moveSession(mover, w, { today }))) return;
+    forgetLinkParam();
+    if (!ctx.isCurrent()) return;
+    await render(el, again, { quiet: true });
+    // The page is drawn anew on the session's new day; focus goes back to its Move… button.
+    if (ctx.isCurrent()) (el.querySelector('#workout-actions [data-move]') || el).focus({ preventScroll: true });
   });
 
   const editing = wireActual(el, {

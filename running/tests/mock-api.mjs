@@ -20,7 +20,7 @@
 // /api/workouts/:id/links and a status action (done, skip, undo) change which sessions count and
 // the workout statuses, and the week, the plan, the activities and the health rows reflect that.
 // Messages to the coach, goals and notes are kept too, and a canned coach answers (mock-coach.mjs).
-// Everything else is read-only (a workout moved to tomorrow is answered, it does not move).
+// Everything else is read-only (a workout moved, to tomorrow or to a day picked, is answered; it does not move).
 import { readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { addDays, mondayOf } from '../js/format.js';
@@ -194,6 +194,19 @@ export function createMockApi({ fixturesDir, routeDelayMs = DEFAULT_ROUTE_DELAY_
     fail,
   });
 
+  /** A move to a day picked: checked as workoutAction checks it on the backend, in its words; answered, not made. */
+  function moveAnswer(id, toDate) {
+    const plan = fx('plan.json');
+    const w = findWorkout(id, fx('week-2026-10-12.json'), plan) || fail(404, 'Workout not found');
+    const real = typeof toDate === 'string' && DATE.test(toDate) && addDays(toDate, 0) === toDate;
+    if (!real) fail(400, 'toDate must be a date (YYYY-MM-DD)');
+    if (w.sport === 'race' && w.date === plan.raceDate) fail(400, 'The race moves with its date in Settings');
+    if (toDate === w.date) fail(400, 'The session is already on that day');
+    if (toDate < plan.startDate) fail(400, 'That day is before the plan starts');
+    if (toDate >= plan.raceDate) fail(400, 'A session can only move to a day before the race');
+    return { workout: { ...w, date: toDate } };
+  }
+
   const coach = createCoachStore({
     settings: () => settings,
     findWorkout: (id) => findWorkout(id, fx('week-2026-10-12.json'), fx('plan.json')),
@@ -299,7 +312,9 @@ export function createMockApi({ fixturesDir, routeDelayMs = DEFAULT_ROUTE_DELAY_
     ['GET', /^\/api\/reviews$/, () => fx('reviews.json')],
     ['GET', /^\/api\/proposals$/, () => fx('proposals.json')],
     ['GET', /^\/api\/changesets$/, () => fx('changesets.json')],
-    ['POST', /^\/api\/workouts\/([^/]+)\/action$/, ({ params, body }) => links.act(decodeURIComponent(params[0]), body?.action)],
+    ['POST', /^\/api\/workouts\/([^/]+)\/action$/, ({ params, body }) => (body?.action === 'move'
+      ? moveAnswer(decodeURIComponent(params[0]), body.toDate)
+      : links.act(decodeURIComponent(params[0]), body?.action))],
     ['PUT', /^\/api\/workouts\/([^/]+)\/links$/, ({ params, body }) => links.save(decodeURIComponent(params[0]), body)],
     ['POST', /^\/api\/checkin$/, () => ({ ok: true })],
     ['POST', /^\/api\/routes\/generate$/, ({ body }) => generateRoutes(body)],

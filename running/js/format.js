@@ -55,6 +55,11 @@ export function formatDate(s, { year = false, long = false } = {}) {
   const mon = long ? MONTHS_LONG[d.getUTCMonth()] : MONTHS[d.getUTCMonth()];
   return `${day} ${d.getUTCDate()} ${mon}${year ? ' ' + d.getUTCFullYear() : ''}`;
 }
+/** '2026-12' → 'December 2026' */
+export function formatMonth(month) {
+  const d = parseDate(`${month}-01`);
+  return d ? `${MONTHS_LONG[d.getUTCMonth()]} ${d.getUTCFullYear()}` : '';
+}
 /** '12–18 Oct' or '28 Sep – 4 Oct' */
 export function formatWeekRange(startDate) {
   const a = parseDate(startDate), b = parseDate(addDays(startDate, 6));

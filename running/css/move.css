@@ -1,0 +1,72 @@
+/* Move… — the calendar a session is moved with (js/views/move-dialog.js). Phone first; the same
+   dialog serves the desk. Every colour is a token of running.css, so both schemes follow. */
+
+/* No display here: a closed dialog must keep the browser's display: none. */
+.move-dlg {
+  width: min(420px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px);
+  margin: auto; padding: 0; overflow: auto; overscroll-behavior: contain;
+  border: 1px solid var(--rule-strong); border-top: 2px solid var(--ink); border-radius: var(--radius);
+  background: var(--card); color: var(--ink);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .08), 0 32px 90px -24px rgba(0, 0, 0, .5);
+}
+.move-dlg::backdrop { background: rgba(26, 22, 20, 0.46); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+@media (prefers-color-scheme: dark) { .move-dlg::backdrop { background: rgba(6, 5, 4, 0.7); } }
+@keyframes move-in { from { opacity: 0; transform: translateY(10px) scale(.985); } }
+.move-dlg[open] { animation: move-in .22s cubic-bezier(.16, 1, .3, 1); }
+@media (prefers-reduced-motion: reduce) { .move-dlg[open] { animation: none; } }
+
+.move-frame { display: grid; gap: 14px; padding: 18px var(--gutter) var(--gutter); }
+.move-head h2 { margin-top: 4px; font-size: 24px; letter-spacing: -0.4px; }
+.move-head .help { margin-top: 4px; }
+
+.mv-nav { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; }
+.mv-title { text-align: center; font-size: 19px; letter-spacing: -0.2px; }
+.mv-nav .icon-btn { border: 1px solid var(--edge); font-size: 22px; line-height: 1; }
+.mv-nav .icon-btn[disabled] { opacity: .3; cursor: default; background: transparent; color: var(--ink-3); }
+
+.mv-cal { width: calc(100% + 6px); margin: -3px; table-layout: fixed; border-collapse: separate; border-spacing: 3px; }
+.mv-cal th {
+  padding-bottom: 2px; font: 500 11px/1.4 var(--mono); letter-spacing: 1px; text-transform: uppercase;
+  color: var(--ink-3); text-align: center;
+}
+.mv-cal td { padding: 0; }
+
+.mv-day {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  width: 100%; min-height: var(--touch); padding: 5px 0 6px;
+  border: 1px solid transparent; border-radius: var(--radius); background: var(--paper-2);
+  font: 500 15px/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--ink); cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.mv-day:hover { border-color: var(--edge); }
+.mv-day:active { transform: translateY(1px); }
+.mv-day:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* Days gone by are open to pick (a run done early), set back so the weeks ahead lead. */
+.mv-day.is-past { background: transparent; color: var(--ink-2); }
+.mv-day.is-today { border-color: var(--accent); }
+.mv-day.is-today .mv-num { color: var(--accent); font-weight: 700; }
+.mv-day.is-now { border: 1px dashed var(--ink-2); background: transparent; cursor: default; }
+.mv-day.is-blocked { opacity: .32; background: transparent; cursor: not-allowed; }
+.mv-day.is-picked { border-color: var(--accent-fill); background: var(--accent-fill); color: var(--on-accent); }
+.mv-day.is-picked .mv-num { color: var(--on-accent); }
+
+.mv-marks { display: flex; gap: 3px; height: 6px; }
+.mv-mark { display: inline-block; flex: none; width: 6px; height: 6px; border-radius: 50%; }
+.mv-mark--key { background: var(--accent); }
+.mv-mark--race { background: var(--accent); border-radius: 1px; transform: rotate(45deg) scale(.9); }
+.mv-mark--run { border: 1.5px solid var(--ink-3); }
+.mv-mark--other { background: var(--ride); }
+.is-picked :is(.mv-mark--key, .mv-mark--race, .mv-mark--other) { background: var(--on-accent); }
+.is-picked .mv-mark--run { border-color: var(--on-accent); }
+
+.mv-legend {
+  display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: -4px;
+  font: 500 11px/1.4 var(--mono); letter-spacing: .6px; text-transform: uppercase; color: var(--ink-3);
+}
+.mv-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.mv-key-now { display: inline-block; width: 13px; height: 10px; border: 1px dashed var(--ink-2); border-radius: 3px; }
+
+.move-pick { min-height: 5.2em; padding-top: 12px; border-top: 1px solid var(--rule); font-size: 15px; }
+.move-pick p + p { margin-top: 4px; }
+.move-warn { color: var(--warn); font-weight: 500; }
+.move-warn::before { content: '▲ '; font-size: 11px; vertical-align: 1px; }

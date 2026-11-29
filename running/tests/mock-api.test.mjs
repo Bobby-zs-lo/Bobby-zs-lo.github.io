@@ -373,6 +373,22 @@ test('links: a status set by hand wins over the links, until it is undone', asyn
   assert.equal(statusOf(await dayOf(api, TUESDAY), CORE), 'done', 'a move only answers');
 });
 
+test('a move to a day picked is answered with the day, and refused in the words of the backend', async () => {
+  const api = newApi();
+  const move = async (toDate, id = RUN) => {
+    const r = await call(api, 'POST', `/api/workouts/${id}/action`, { body: { action: 'move', toDate } });
+    return r.status === 200 ? r.json.workout.date : [r.status, r.json.error];
+  };
+  assert.equal(await move('2026-10-15'), '2026-10-15');
+  assert.equal(await move('2026-10-12'), '2026-10-12', 'a day back is his to pick');
+  assert.ok(statusOf(await dayOf(api, TUESDAY), RUN), 'the run is still on Tuesday: the mock only answers');
+  assert.deepEqual(await move('2026-02-30'), [400, 'toDate must be a date (YYYY-MM-DD)']);
+  assert.deepEqual(await move(TUESDAY), [400, 'The session is already on that day']);
+  assert.deepEqual(await move('2020-01-01'), [400, 'That day is before the plan starts']);
+  assert.deepEqual(await move('2099-01-01'), [400, 'A session can only move to a day before the race']);
+  assert.deepEqual(await move('2026-10-15', 'w-nope'), [404, 'Workout not found']);
+});
+
 test('links: validated like the backend, in its words, and a refused request changes nothing', async () => {
   const api = newApi();
   const [saturdayRun] = (await dayOf(api, SATURDAY)).health.exercise;

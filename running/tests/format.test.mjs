@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  addDays, mondayOf, weekdayIndex, weekDates, diffDays, formatDate, formatWeekRange,
+  addDays, mondayOf, weekdayIndex, weekDates, diffDays, formatDate, formatWeekRange, formatMonth,
   formatPace, parsePace, paceRange, formatDistance, formatDuration, formatMmSs, parseMmSs,
   workoutAmount, runKm, sportFamily, formatTimestamp, copenhagenToday, formatClock, exerciseName, exerciseFamily,
 } from '../js/format.js';
@@ -36,6 +36,8 @@ test('en-GB date text', () => {
   assert.equal(formatDate('2026-10-13', { long: true }), 'Tuesday 13 October');
   assert.equal(formatWeekRange('2026-10-12'), '12–18 Oct');
   assert.equal(formatWeekRange('2026-10-26'), '26 Oct – 1 Nov');
+  assert.equal(formatMonth('2026-12'), 'December 2026');
+  assert.equal(formatMonth('nope'), '');
   assert.equal(formatDate('nonsense'), '');
 });
 
