@@ -17,6 +17,7 @@ import { describeChange, undoableId, parseReviewBody } from '../changes.js';
 import { parseAbout, waitingState, newReplies, POLL_MS, MAIN_GOAL } from '../coach.js';
 import { threadFrame, drawLog, drawWait, drawAbout, wireThread, focusComposer } from './coach-thread.js';
 import { goalsCard, notesCard } from './coach-goals.js';
+import { foldItems, foldButton } from '../fold.js';
 
 const VERDICTS = { on_track: 'On track', minor_deviation: 'Minor deviation', major_deviation: 'Major deviation' };
 const SOURCES = { review: 'Weekly review', user: 'You', proposal: 'Accepted proposal', coach: 'Coach' };
@@ -80,6 +81,15 @@ export async function render(el, ctx) {
     ? html`<button type="button" class="btn btn--quiet" data-comment="${what}" aria-label="${label}">Comment</button>` : '');
   let planStamp = 0; // counts reloads of the plan: changes are named after the plan as it is now
 
+  // On a phone each section shows its latest item until he opens it; the desk shows everything.
+  const opened = new Set();
+  const foldable = () => !isDesk();
+  const fold = (name, items) => {
+    const open = !foldable() || opened.has(name);
+    const { shown, hidden } = foldItems(items, { open });
+    return { shown, state: foldable() ? { hidden, open: opened.has(name), total: (items || []).length } : { total: 0 } };
+  };
+
   const drawHead = () => {
     const main = hasCoach ? coach.goals.main : null;
     const days = main?.date ? diffDays(today, main.date) : null;
@@ -91,9 +101,10 @@ export async function render(el, ctx) {
 
   const drawProposals = () => {
     const pending = (proposals || []).filter(p => p.status === 'pending');
-    draw('r-proposals', [pending, planStamp], () => (pending.length ? html`<section aria-labelledby="prop-h" class="stack">
+    const f = fold('proposals', pending);
+    draw('r-proposals', [pending, planStamp, f.state], () => (pending.length ? html`<section aria-labelledby="prop-h" class="stack">
       <h2 class="section-title" id="prop-h">Awaiting your approval</h2>
-      ${pending.map(p => html`<article class="card proposal" data-id="${p.id}">
+      ${f.shown.map(p => html`<article class="card proposal" data-id="${p.id}">
         <p class="eyebrow">Proposal · ${formatTimestamp(p.createdAt)}</p>
         ${p.summary ? html`<div class="md">${raw(renderMarkdown(p.summary))}</div>` : ''}
         <ul class="changes">${(p.changes || []).map(c => html`<li>
@@ -106,13 +117,15 @@ export async function render(el, ctx) {
           ${comment(`proposal:${p.id}`, 'Comment on this proposal to the coach')}
         </div>
       </article>`)}
+      ${foldButton('proposals', f.state, { one: 'proposal', many: 'proposals', more: true })}
     </section>` : ''));
   };
 
   const drawReviews = () => {
-    draw('r-reviews', reviews, () => html`<section aria-labelledby="rev-h" class="stack">
+    const f = fold('reviews', reviews);
+    draw('r-reviews', [reviews, f.state], () => html`<section aria-labelledby="rev-h" class="stack">
       <h2 class="section-title" id="rev-h">Weekly reviews</h2>
-      ${(reviews || []).length ? reviews.map((r, i) => {
+      ${(reviews || []).length ? f.shown.map((r, i) => {
         const b = parseReviewBody(r.body);
         const ad = b.adherence || {};
         return html`<article class="card review${i === 0 ? ' is-latest' : ''}">
@@ -131,20 +144,23 @@ export async function render(el, ctx) {
           </div>
         </article>`;
       }) : html`<div class="card"><p class="muted">No reviews yet. The first one arrives on Monday morning.</p></div>`}
+      ${foldButton('reviews', f.state, { one: 'review', many: 'reviews' })}
     </section>`);
   };
 
   const drawChanges = () => {
     const undoId = undoableId(changesets);
-    draw('r-changes', changesets, () => html`<section aria-labelledby="cs-h">
+    const f = fold('changes', changesets);
+    draw('r-changes', [changesets, f.state], () => html`<section aria-labelledby="cs-h">
       <h2 class="section-title" id="cs-h">Plan changes</h2>
-      ${(changesets || []).length ? html`<ul class="plain card changesets">${changesets.map(c => html`<li class="cs${c.undone ? ' is-undone' : ''}" data-id="${c.id}">
+      ${(changesets || []).length ? html`<ul class="plain card changesets">${f.shown.map(c => html`<li class="cs${c.undone ? ' is-undone' : ''}" data-id="${c.id}">
         <div class="cs-main">
           <span class="cs-summary">${c.summary || 'Plan change'}</span>
           <span class="cs-meta">${SOURCES[c.source] || c.source} · ${formatTimestamp(c.createdAt)}${c.undone ? ' · undone' : ''}</span>
         </div>
         ${c.id === undoId ? html`<button type="button" class="btn btn--sm" data-undo>Undo</button>` : ''}
       </li>`)}</ul>` : html`<p class="muted">No changes yet.</p>`}
+      ${foldButton('changes', f.state, { one: 'plan change', many: 'plan changes' })}
     </section>`);
   };
 
@@ -155,10 +171,10 @@ export async function render(el, ctx) {
   /** The thread and the line under it, each only when it would read differently. */
   const drawThread = () => {
     if (!hasCoach) return;
-    const key = JSON.stringify([expanded, planStamp, coach.messages.map(m => [m.id, m.status ?? '', proposalOf(m.id)])]);
+    const key = JSON.stringify([expanded, foldable(), planStamp, coach.messages.map(m => [m.id, m.status ?? '', proposalOf(m.id)])]);
     if (key !== logKey) {
       logKey = key;
-      drawLog(el, coach.messages, { lookup, expanded, proposalOf });
+      drawLog(el, coach.messages, { lookup, expanded, foldable: foldable(), proposalOf });
     }
     if (coach.status.state !== waitKey) {
       waitKey = coach.status.state;
@@ -169,8 +185,8 @@ export async function render(el, ctx) {
   /** The two cards take the data in; `force` names the one whose own save this follows ('goals' or 'notes'). */
   const drawSides = (force = null) => {
     if (!hasCoach) return;
-    goalsUi.set(coach.goals, today, { force: force === 'goals', plan: coach.plan || null });
-    notesUi.set(coach.notes, { force: force === 'notes' });
+    goalsUi.set(coach.goals, today, { force: force === 'goals', plan: coach.plan || null, foldable: foldable() });
+    notesUi.set(coach.notes, { force: force === 'notes', foldable: foldable() });
   };
 
   /** The plan-side lists again: after a reply, an accept, a reject or an undo, any of them may have moved. */
@@ -285,10 +301,11 @@ export async function render(el, ctx) {
         if (!el.querySelector('[data-retry]')) focusComposer(el); // the button went with the wait
       } catch (ex) { toast(ex.message, { kind: 'error' }); }
     }),
-    onEarlier: () => {
-      expanded = true;
+    onEarlier: less => {
+      expanded = !less;
       drawThread();
-      el.querySelector('#coach-log .msg')?.focus(); // the button is gone: on to the oldest message
+      // Opened, the button is gone: on to the oldest message. Folded again, back to the button.
+      (less ? el.querySelector('#coach-log [data-earlier]') : el.querySelector('#coach-log .msg'))?.focus();
     },
     onAboutClear: () => { about = null; drawAbout(el, null); },
   });
@@ -319,6 +336,18 @@ export async function render(el, ctx) {
         } catch (ex) { toast(ex.message, { kind: 'error' }); }
       });
     });
+    // Show all, or only the latest again; the button keeps the focus across the redraw.
+    const redraw = { proposals: drawProposals, reviews: drawReviews, changes: drawChanges };
+    for (const host of [part.proposals, part.reviews, part.changes]) {
+      host.addEventListener('click', e => {
+        const b = e.target instanceof Element && e.target.closest('[data-fold]');
+        if (!b) return;
+        const name = b.dataset.fold;
+        if (opened.has(name)) opened.delete(name); else opened.add(name);
+        redraw[name]();
+        host.querySelector(`[data-fold="${name}"]`)?.focus();
+      });
+    }
     part.changes.addEventListener('click', e => {
       const undo = e.target instanceof Element && e.target.closest('[data-undo]');
       if (!undo) return;
@@ -336,7 +365,12 @@ export async function render(el, ctx) {
   };
 
   // Listeners outside the view take themselves away once another page has it.
-  const onLayout = () => { if (ctx.isCurrent()) arrange(); else stop(); };
+  // Across the desk breakpoint the sections fold, or open, as well.
+  const onLayout = () => {
+    if (!ctx.isCurrent()) { stop(); return; }
+    arrange();
+    drawProposals(); drawThread(); drawSides(); drawReviews(); drawChanges();
+  };
   const onVisible = () => { if (!ctx.isCurrent()) stop(); else if (hasCoach && !document.hidden && waitingState(coach.status).poll) poll(); };
   const stop = () => {
     clearTimeout(timer);

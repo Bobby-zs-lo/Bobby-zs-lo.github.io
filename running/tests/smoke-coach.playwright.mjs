@@ -36,7 +36,14 @@ export async function coachSteps({ step, newPage, go, overflow, SHOTS }) {
     assert.equal(await page.textContent('#view h1'), 'Coach');
     assert.equal((await page.textContent('.tab[data-tab=reviews]')).trim(), 'Coach');
     assert.match(await page.textContent('.page-head .eyebrow'), /Berlin Marathon · 348 days to go/);
+    // On a phone each section shows its latest item, and a button opens the rest.
+    assert.deepEqual([await count(page, '.msg'), await count(page, '.goal'), await count(page, '.note')], [1, 1, 1]);
+    assert.deepEqual(await page.$$eval('.fold-toggle', bs => bs.map(b => [b.textContent.trim(), b.getAttribute('aria-expanded')])), [
+      ['Show 1 earlier message', 'false'], ['Show 1 more goal', 'false'], ['Show 1 more note', 'false'], ['Show 2 earlier plan changes', 'false'],
+    ]);
+    for (const opener of ['[data-earlier]', '[data-fold="goals"]', '[data-fold="notes"]']) await page.click(opener);
     assert.deepEqual([await count(page, '.msg'), await count(page, '.goal'), await count(page, '.note')], [2, 2, 2]);
+    assert.equal(await page.textContent('[data-fold="notes"]'), 'Show only the latest note', 'the button now folds back');
     assert.match(await page.textContent('.msg--user .msg-about'), /The plan as a whole/);
     assert.match(await page.textContent('.msg--coach .out--note'), /Noted: “Long run on Saturdays”/);
     assert.equal(await count(page, '.coach-wait'), 0, 'nothing is waiting');
@@ -62,7 +69,10 @@ export async function coachSteps({ step, newPage, go, overflow, SHOTS }) {
     assert.match(await reply.locator('.out--note').textContent(), /Noted: “No runs on Tuesdays”/);
     assert.equal(await count(page, '.coach-wait'), 0, 'the wait is over');
     assert.equal(await count(page, '.msg.is-pending'), 0);
-    assert.deepEqual([await count(page, '.msg'), await count(page, '.goal'), await count(page, '.note')], [4, 3, 3]);
+    // Sending folds the thread to its latest message again; the goals and notes he opened stay open.
+    assert.deepEqual([await count(page, '.msg'), await count(page, '.goal'), await count(page, '.note')], [1, 3, 3]);
+    await page.click('[data-earlier]');
+    assert.equal(await count(page, '.msg'), 4);
     assert.match(await page.textContent('.goal-list'), /Half marathon[\s\S]*Sun 18 Apr 2027 · in 187 days · 21\.1 km · target 1:45:00/);
     await fits(page, 'the Coach page');
     await shot(page, 'phone-coach');
@@ -188,7 +198,9 @@ export async function coachSteps({ step, newPage, go, overflow, SHOTS }) {
     await page.evaluate(() => { location.hash = '#/reviews'; });
     await page.waitForSelector('#note-text');
 
-    // A note of his own, added and taken away again.
+    // A note of his own, added and taken away again (the list opened first: on a phone it shows the latest).
+    assert.equal(await count(page, '.note'), 1);
+    await page.click('[data-fold="notes"]');
     await page.fill('#note-text', 'Travelling 20–27 Oct');
     await page.click('.note-form button[type=submit]');
     await page.waitForFunction(() => document.querySelectorAll('.note').length === 3);

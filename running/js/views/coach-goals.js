@@ -5,6 +5,7 @@ import { html, raw, mount } from '../dom.js';
 import { api } from '../api.js';
 import { toast, busy, timeField } from '../ui.js';
 import { formatHms, HMS } from '../format.js';
+import { foldItems, foldButton } from '../fold.js';
 import { goalFacts, sortGoals, goalFromForm, levelFromForm, parseTarget, outlookLine, notInPlanLine, MAIN_GOAL, MAX_NOTE_CHARS } from '../coach.js';
 
 const STATUS_NAMES = { active: 'Active', achieved: 'Achieved', dropped: 'Dropped' };
@@ -111,21 +112,24 @@ export function goalsCard(host, hooks) {
   let editing = null; // null, 'new' or a goal id
   let rebuilding = false; // the rebuild form is open
   let drawn = null;   // what the card showed last, so an unchanged answer redraws nothing
+  let foldable = false, open = false; // on a phone the main goal alone, until he opens the list
 
   const find = id => (id === MAIN_GOAL ? goals.main : goals.items.find(g => g.id === id));
 
-  const shown = () => JSON.stringify([goals, today, editing, plan, rebuilding]);
+  const shown = () => JSON.stringify([goals, today, editing, plan, rebuilding, foldable, open]);
 
   function draw() {
     drawn = shown();
-    const items = sortGoals(goals.items);
+    const all = [goals.main, ...sortGoals(goals.items)].filter(Boolean);
+    const f = foldItems(all, { open: !foldable || open });
+    const state = foldable ? { hidden: f.hidden, open, total: all.length } : { total: 0 };
     const edited = editing && editing !== 'new' ? find(editing) : null;
     mount(host, html`<section class="card goals" aria-labelledby="goals-h">
       <h2 class="section-title" id="goals-h" tabindex="-1">What you are training for</h2>
       <ul class="plain goal-list">
-        ${goals.main ? goalRow(goals.main, today, { main: true, plan }) : ''}
-        ${items.map(g => goalRow(g, today, { plan }))}
+        ${f.shown.map(g => goalRow(g, today, { main: g === goals.main, plan }))}
       </ul>
+      ${foldButton('goals', state, { one: 'goal', many: 'goals', more: true, latest: goals.main ? 'Show only the main goal' : 'Show only the first goal' })}
       ${rebuilding ? rebuildForm() : plan ? rebuildOffer(plan) : ''}
       ${editing === 'new' ? goalForm(null) : edited ? goalForm(edited) : rebuilding ? ''
         : html`<button type="button" class="btn" data-goal-new>Add a goal</button>
@@ -144,6 +148,11 @@ export function goalsCard(host, hooks) {
   }
 
   function wire() {
+    host.querySelector('[data-fold="goals"]')?.addEventListener('click', () => {
+      open = !open;
+      draw();
+      host.querySelector('[data-fold="goals"]')?.focus();
+    });
     host.querySelector('[data-goal-new]')?.addEventListener('click', () => { editing = 'new'; rebuilding = false; draw(); host.querySelector('#g-title').focus(); });
     host.querySelectorAll('[data-goal-edit]').forEach(b => b.addEventListener('click', () => {
       editing = b.dataset.goalEdit;
@@ -187,6 +196,7 @@ export function goalsCard(host, hooks) {
           if (id === 'new') await api.post('/api/goals', body);
           else await api.put(`/api/goals/${encodeURIComponent(id)}`, body);
           editing = null;
+          if (id === 'new') open = true; // a goal just added is one he wants to see, folded list or not
           toast(id === 'new' ? 'Goal added' : 'Goal saved', { kind: 'ok' });
           await hooks.onChanged();
           opener(id)?.focus(); // the form is gone: back to where he came from
@@ -241,10 +251,11 @@ export function goalsCard(host, hooks) {
   }
 
   return {
-    set(nextGoals, nextToday, { force = false, plan: nextPlan = null } = {}) {
+    set(nextGoals, nextToday, { force = false, plan: nextPlan = null, foldable: fold = false } = {}) {
       goals = nextGoals || { main: null, items: [] };
       today = nextToday;
       plan = nextPlan;
+      foldable = fold;
       if ((force || (editing == null && !rebuilding)) && shown() !== drawn) draw();
     },
     /** Brings the card into view with its heading focused: where the Plan page sends him to change goals or rebuild. */
@@ -262,16 +273,20 @@ export function goalsCard(host, hooks) {
 export function notesCard(host, hooks) {
   let notes = [];
   let drawn = null; // what the card showed last
+  let foldable = false, open = false; // on a phone the latest note alone, until he opens the list
+  const key = () => JSON.stringify([notes, foldable, open]);
 
   function draw() {
-    drawn = JSON.stringify(notes);
+    drawn = key();
+    const f = foldItems(notes, { open: !foldable || open, newestFirst: false });
     mount(host, html`<section class="card notes" aria-labelledby="notes-h">
       <h2 class="section-title" id="notes-h">What the coach keeps in mind</h2>
-      ${notes.length ? html`<ul class="plain note-list">${notes.map(n => html`<li class="note">
+      ${notes.length ? html`<ul class="plain note-list">${f.shown.map(n => html`<li class="note">
         <span class="note-text">${n.text}</span>
         <span class="note-by">${n.by === 'coach' ? 'Coach' : 'You'}</span>
         <button type="button" class="chip-x" data-note-remove="${n.id}" aria-label="Remove the note: ${n.text}">×</button>
       </li>`)}</ul>` : html`<p class="muted">Nothing yet. Things that should hold from week to week belong here: days you cannot run, how you like the long run, what to go easy on.</p>`}
+      ${foldButton('notes', foldable ? { hidden: f.hidden, open, total: notes.length } : { total: 0 }, { one: 'note', many: 'notes', more: true })}
       <form class="note-form" novalidate>
         <label class="sr-only" for="note-text">A new note for the coach</label>
         <input id="note-text" name="text" type="text" maxlength="${MAX_NOTE_CHARS}" placeholder="No runs on Tuesdays">
@@ -280,6 +295,11 @@ export function notesCard(host, hooks) {
       <p class="form-error" data-note-error role="alert" hidden></p>
     </section>`);
 
+    host.querySelector('[data-fold="notes"]')?.addEventListener('click', () => {
+      open = !open;
+      draw();
+      host.querySelector('[data-fold="notes"]')?.focus();
+    });
     const form = host.querySelector('.note-form');
     const error = host.querySelector('[data-note-error]');
     const fail = msg => { error.textContent = msg; error.hidden = false; };
@@ -307,9 +327,10 @@ export function notesCard(host, hooks) {
   }
 
   return {
-    set(next, { force = false } = {}) {
+    set(next, { force = false, foldable: fold = false } = {}) {
       notes = next || [];
-      if ((force || !host.querySelector('#note-text')?.value) && JSON.stringify(notes) !== drawn) draw();
+      foldable = fold;
+      if ((force || !host.querySelector('#note-text')?.value) && key() !== drawn) draw();
     },
   };
 }

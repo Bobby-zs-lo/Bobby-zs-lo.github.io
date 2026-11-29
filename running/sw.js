@@ -29,7 +29,7 @@ const SHELL = [
   './js/views/plan.js', './js/views/health.js', './js/views/reviews.js', './js/views/settings.js',
   './js/views/workout.js', './js/views/workout-links.js', './js/views/activity.js',
   './js/views/coach-thread.js', './js/views/coach-goals.js',
-  './js/move-calendar.js', './js/views/move-dialog.js', './css/move.css',
+  './js/move-calendar.js', './js/views/move-dialog.js', './css/move.css', './js/fold.js',
   // Desk layout (≥ 1100 px). Map tiles, Leaflet (cdnjs) and route requests are cross-origin
   // and never reach the cache: the fetch handler returns early for other origins.
   './css/desk.css', './css/overview.css', './css/overview-edit.css', './css/map.css', './css/routes.css', './js/layout.js', './js/polyline.js', './js/geo.js',

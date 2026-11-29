@@ -63,10 +63,11 @@ function message(m, lookup, proposal) {
 }
 
 /**
- * `expanded` shows the whole thread; otherwise the last few, with a button for the rest.
+ * `expanded` shows the whole thread; otherwise the last few (on a phone, `foldable`, only the
+ * latest), with a button for the rest. On a phone an opened thread has a button to fold it again.
  * `proposalOf(messageId)` says what became of the proposal a reply made (see outcomeLines).
  */
-export function drawLog(el, messages, { lookup, expanded, proposalOf = () => null }) {
+export function drawLog(el, messages, { lookup, expanded, foldable = false, proposalOf = () => null }) {
   const host = el.querySelector('#coach-log');
   if (!host) return;
   if (!messages.length) {
@@ -76,9 +77,11 @@ export function drawLog(el, messages, { lookup, expanded, proposalOf = () => nul
     </div>`);
     return;
   }
-  const { hidden, shown } = expanded ? { hidden: 0, shown: messages } : foldThread(messages, VISIBLE);
+  const { hidden, shown } = expanded ? { hidden: 0, shown: messages } : foldThread(messages, foldable ? 1 : VISIBLE);
+  const fold = foldable && expanded && messages.length > 1;
   mount(host, html`
-    ${hidden ? html`<button type="button" class="btn btn--quiet coach-earlier" data-earlier>Show ${hidden} earlier message${hidden === 1 ? '' : 's'}</button>` : ''}
+    ${hidden ? html`<button type="button" class="btn btn--quiet coach-earlier fold-toggle" data-earlier aria-expanded="false">Show ${hidden} earlier message${hidden === 1 ? '' : 's'}</button>` : ''}
+    ${fold ? html`<button type="button" class="btn btn--quiet coach-earlier fold-toggle" data-earlier="less" aria-expanded="true">Show only the latest message</button>` : ''}
     ${shown.map(m => message(m, lookup, proposalOf(m.id)))}`);
 }
 
@@ -114,7 +117,7 @@ export function focusComposer(el) {
 
 /**
  * Wires the section once. hooks: onSend(text) → resolves when the message is stored
- * (and rejects with the error to show), onRetry(button), onEarlier(), onAboutClear().
+ * (and rejects with the error to show), onRetry(button), onEarlier(less), onAboutClear().
  */
 export function wireThread(el, hooks) {
   const section = el.querySelector('.coach-thread');
@@ -159,7 +162,8 @@ export function wireThread(el, hooks) {
     if (starter) { ta.value = starter.dataset.starter; showCount(); ta.focus(); return; }
     const retry = t.closest('[data-retry]');
     if (retry) { hooks.onRetry(retry); return; }
-    if (t.closest('[data-earlier]')) { hooks.onEarlier(); return; }
+    const earlier = t.closest('[data-earlier]');
+    if (earlier) { hooks.onEarlier(earlier.dataset.earlier === 'less'); return; }
     if (t.closest('[data-about-clear]')) { hooks.onAboutClear(); ta.focus(); return; }
     const jump = t.closest('[data-to-proposals]');
     if (jump) {
