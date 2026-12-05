@@ -1,9 +1,9 @@
 {
-  "version": "2.14.0",
-  "buildNumber": 15,
-  "bundleUrl": "https://raw.githubusercontent.com/Bobby-zs-lo/Bobby-zs-lo.github.io/main/aquatycoon-ota/web-bundle.zip?v=15",
+  "version": "2.14.1",
+  "buildNumber": 16,
+  "bundleUrl": "https://raw.githubusercontent.com/Bobby-zs-lo/Bobby-zs-lo.github.io/main/aquatycoon-ota/web-bundle.zip?v=16",
   "minApkVersionCode": 10,
-  "publishedAt": "2026-12-05T21:18:28Z",
-  "notesDa": "Kæmpemuslinger lever nu af sollys & klart vand (plus blid indsugning af mad lige over dem), og foderautomaten spilder ikke længere mad på dem!",
-  "notesEn": "Giant Clams now feed naturally via sunlight & clear water (plus gentle siphon intake), and the Auto-Feeder no longer drops wasted pellets for them!"
+  "publishedAt": "2026-12-05T21:23:05Z",
+  "notesDa": "Rettede fejl hvor opgaven 'Harmoni i Akvariet' blev ved med at dukke op igen efter belønning!",
+  "notesEn": "Fixed bug where 'Harmony Showcase' quest kept re-appearing immediately after claiming its reward!"
 }
