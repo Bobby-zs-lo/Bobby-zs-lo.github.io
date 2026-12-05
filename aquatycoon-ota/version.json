@@ -1,9 +1,9 @@
 {
-  "version": "2.20.1",
-  "buildNumber": 23,
-  "bundleUrl": "https://raw.githubusercontent.com/Bobby-zs-lo/Bobby-zs-lo.github.io/main/aquatycoon-ota/web-bundle.zip?v=23",
+  "version": "2.20.2",
+  "buildNumber": 24,
+  "bundleUrl": "https://raw.githubusercontent.com/Bobby-zs-lo/Bobby-zs-lo.github.io/main/aquatycoon-ota/web-bundle.zip?v=24",
   "minApkVersionCode": 10,
-  "publishedAt": "2026-12-05T22:25:16Z",
-  "notesDa": "Rettet Havsvamp-Rudeviskeren så den nu igen tydeligt glider ud og pudser ruden med glimtende bobler – også når vandet allerede er helt rent!",
-  "notesEn": "Fixed the Sea-Sponge Glass Wiper so it visibly glides out and polishes the front glass in smooth S-curve passes with shimmering sparkles even when water is already clean!"
+  "publishedAt": "2026-12-05T22:29:38Z",
+  "notesDa": "Nu vokser akvariet også synligt i størrelse, når du udvider det (Str. I → IV Stort Oceanarium) med glidende animation og over dobbelt så meget reel plads til dekorationer!",
+  "notesEn": "Expanding a tank (Size I → IV Grand Oceanarium) now visibly animates the 2.5D glass tank wider & taller and pulls the camera back smoothly — giving over 2× real physical space for decorations!"
 }
