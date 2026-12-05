@@ -1,9 +1,9 @@
 {
-  "version": "2.10.1",
-  "buildNumber": 11,
-  "bundleUrl": "https://raw.githubusercontent.com/Bobby-zs-lo/Bobby-zs-lo.github.io/main/aquatycoon-ota/web-bundle.zip?v=11",
+  "version": "2.11.0",
+  "buildNumber": 12,
+  "bundleUrl": "https://raw.githubusercontent.com/Bobby-zs-lo/Bobby-zs-lo.github.io/main/aquatycoon-ota/web-bundle.zip?v=12",
   "minApkVersionCode": 10,
-  "publishedAt": "2026-12-05T19:57:50Z",
-  "notesDa": "Ingen lag når dyrekortet åbnes, og det grønne symbiose-hjerte blinker ikke længere!",
-  "notesEn": "Instant zero-lag animal stat card opening and smooth non-flickering symbiosis heart!"
+  "publishedAt": "2026-12-05T20:35:48Z",
+  "notesDa": "Fuld dansk oversættelse, oplæsning af korte & længere dyrefortællinger, verdenskort i Leksikon & Adoption samt klogere vagtfisk!",
+  "notesEn": "Full Danish translation, read-aloud short & longer animal stories, World Distribution Map in Encyclopedia & Adoption, and freer Guard fish AI!"
 }
