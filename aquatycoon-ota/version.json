@@ -1,9 +1,9 @@
 {
-  "version": "2.13.0",
-  "buildNumber": 14,
-  "bundleUrl": "https://raw.githubusercontent.com/Bobby-zs-lo/Bobby-zs-lo.github.io/main/aquatycoon-ota/web-bundle.zip?v=14",
+  "version": "2.14.0",
+  "buildNumber": 15,
+  "bundleUrl": "https://raw.githubusercontent.com/Bobby-zs-lo/Bobby-zs-lo.github.io/main/aquatycoon-ota/web-bundle.zip?v=15",
   "minApkVersionCode": 10,
-  "publishedAt": "2026-12-05T21:10:15Z",
-  "notesDa": "Nu kan du sælge ekstra fisk og unger til en venskabs-havpark for skaller direkte på dyrekortet!",
-  "notesEn": "You can now sell/rehome extra fish and babies to a partner park for Shells right from the animal card!"
+  "publishedAt": "2026-12-05T21:18:28Z",
+  "notesDa": "Kæmpemuslinger lever nu af sollys & klart vand (plus blid indsugning af mad lige over dem), og foderautomaten spilder ikke længere mad på dem!",
+  "notesEn": "Giant Clams now feed naturally via sunlight & clear water (plus gentle siphon intake), and the Auto-Feeder no longer drops wasted pellets for them!"
 }
