@@ -1,9 +1,9 @@
 {
-  "version": "2.24.0",
-  "buildNumber": 28,
-  "bundleUrl": "https://raw.githubusercontent.com/Bobby-zs-lo/Bobby-zs-lo.github.io/main/aquatycoon-ota/web-bundle.zip?v=28",
+  "version": "2.24.1",
+  "buildNumber": 29,
+  "bundleUrl": "https://raw.githubusercontent.com/Bobby-zs-lo/Bobby-zs-lo.github.io/main/aquatycoon-ota/web-bundle.zip?v=29",
   "minApkVersionCode": 10,
-  "publishedAt": "2026-12-05T22:55:07Z",
-  "notesDa": "Du kan nu sælge et helt akvarium (i Park-oversigten eller nederst under Udstyr) og få 20 % af alt du har investeret i tanken, udstyr, pynt og fisk — mens sjældne ekspeditions-relikvier automatisk gemmes sikkert i dit skatkammer!",
-  "notesEn": "You can now sell a whole chamber (from Park Overview or the bottom of the Gear menu) for 20% of everything invested in the tank, upgrades, gear, decor & fish — while rare Expedition Relics safely return to your Vault!"
+  "publishedAt": "2026-12-05T22:58:38Z",
+  "notesDa": "Ægte 1:1 perspektiv-skalering når et akvarium udvides: fisk, havdyr, foder og baggrundsudstyr skalerer nu nøjagtigt lige så meget ned som dekorationerne (100 % → 89 % → 79 % → 69 %), så store oceanarier føles ægte og kæmpestore!",
+  "notesEn": "True 1:1 camera perspective scaling when expanding a chamber: fish, sea creatures, food pellets & background gear now scale down proportionally with decorations (100% → 89% → 79% → 69%) so expanded Grand Oceanariums feel truly vast!"
 }
