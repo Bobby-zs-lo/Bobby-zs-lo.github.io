@@ -1,9 +1,9 @@
 {
-  "version": "2.24.1",
-  "buildNumber": 29,
-  "bundleUrl": "https://raw.githubusercontent.com/Bobby-zs-lo/Bobby-zs-lo.github.io/main/aquatycoon-ota/web-bundle.zip?v=29",
+  "version": "2.25.0",
+  "buildNumber": 30,
+  "bundleUrl": "https://raw.githubusercontent.com/Bobby-zs-lo/Bobby-zs-lo.github.io/main/aquatycoon-ota/web-bundle.zip?v=30",
   "minApkVersionCode": 10,
-  "publishedAt": "2026-12-05T22:58:38Z",
-  "notesDa": "Ægte 1:1 perspektiv-skalering når et akvarium udvides: fisk, havdyr, foder og baggrundsudstyr skalerer nu nøjagtigt lige så meget ned som dekorationerne (100 % → 89 % → 79 % → 69 %), så store oceanarier føles ægte og kæmpestore!",
-  "notesEn": "True 1:1 camera perspective scaling when expanding a chamber: fish, sea creatures, food pellets & background gear now scale down proportionally with decorations (100% → 89% → 79% → 69%) so expanded Grand Oceanariums feel truly vast!"
+  "publishedAt": "2026-12-05T23:09:16Z",
+  "notesDa": "Nu kan du knibe med to fingre for at zoome ind (op til 2,6×) og panorere rundt i hele akvariet — plus blød berørings-scrolling gennem alle dyr i dyreoversigten!",
+  "notesEn": "Pinch with two fingers to zoom smoothly into any aquarium (up to 2.6×) and drag to pan around — plus smooth touch scrolling through unlimited animals in the Chamber Animals Overview!"
 }
