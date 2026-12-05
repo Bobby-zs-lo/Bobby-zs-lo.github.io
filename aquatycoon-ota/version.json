@@ -1,9 +1,9 @@
 {
-  "version": "2.14.1",
-  "buildNumber": 16,
-  "bundleUrl": "https://raw.githubusercontent.com/Bobby-zs-lo/Bobby-zs-lo.github.io/main/aquatycoon-ota/web-bundle.zip?v=16",
+  "version": "2.15.0",
+  "buildNumber": 17,
+  "bundleUrl": "https://raw.githubusercontent.com/Bobby-zs-lo/Bobby-zs-lo.github.io/main/aquatycoon-ota/web-bundle.zip?v=17",
   "minApkVersionCode": 10,
-  "publishedAt": "2026-12-05T21:23:05Z",
-  "notesDa": "Rettede fejl hvor opgaven 'Harmoni i Akvariet' blev ved med at dukke op igen efter belønning!",
-  "notesEn": "Fixed bug where 'Harmony Showcase' quest kept re-appearing immediately after claiming its reward!"
+  "publishedAt": "2026-12-05T21:45:16Z",
+  "notesDa": "Ny flydende 2D-mesh animation til Leviathan, Krystal-Søslange og alle mytiske dyr (nul striber!), rettet Sælg-knap i dyrekortet, og helt nyt opgavesystem med 35 eskalerende opgaver i 5 sværhedsgrader (Trin I–V).",
+  "notesEn": "Brand-new seamless Spine2D mesh animations for The Leviathan, Crystalline Sea Serpent & all Mythical/Cephalopod creatures (zero slicing!), fixed Sell button fit in the animal stat card, and an upgraded 5-Tier escalating Quest Engine with 35 challenges."
 }
