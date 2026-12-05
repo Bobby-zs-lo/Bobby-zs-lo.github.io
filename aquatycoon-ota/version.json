@@ -1,9 +1,9 @@
 {
-  "version": "2.15.0",
-  "buildNumber": 17,
-  "bundleUrl": "https://raw.githubusercontent.com/Bobby-zs-lo/Bobby-zs-lo.github.io/main/aquatycoon-ota/web-bundle.zip?v=17",
+  "version": "2.16.0",
+  "buildNumber": 18,
+  "bundleUrl": "https://raw.githubusercontent.com/Bobby-zs-lo/Bobby-zs-lo.github.io/main/aquatycoon-ota/web-bundle.zip?v=18",
   "minApkVersionCode": 10,
-  "publishedAt": "2026-12-05T21:45:16Z",
-  "notesDa": "Ny flydende 2D-mesh animation til Leviathan, Krystal-Søslange og alle mytiske dyr (nul striber!), rettet Sælg-knap i dyrekortet, og helt nyt opgavesystem med 35 eskalerende opgaver i 5 sværhedsgrader (Trin I–V).",
-  "notesEn": "Brand-new seamless Spine2D mesh animations for The Leviathan, Crystalline Sea Serpent & all Mythical/Cephalopod creatures (zero slicing!), fixed Sell button fit in the animal stat card, and an upgraded 5-Tier escalating Quest Engine with 35 challenges."
+  "publishedAt": "2026-12-05T21:56:25Z",
+  "notesDa": "Økonomi Fase 1: Balanceret skal-indtjening, stigende priser på ekstra akvariekopier, og nye Akvarie-udvidelser (Str. I–IV Stort Oceanarium) med ekstra bioload-plads, tiltrækning og forgyldte messing/perle-detaljer!",
+  "notesEn": "Economy Phase 1: Re-tuned Shell progression, escalating extra chamber copy prices, and 4 Tank Size Expansion tiers (Size I–IV Grand Oceanarium) adding bioload space, chamber appeal & gilded 2.5D cabinet trim!"
 }
