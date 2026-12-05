@@ -1,9 +1,9 @@
 {
-  "version": "2.12.0",
-  "buildNumber": 13,
-  "bundleUrl": "https://raw.githubusercontent.com/Bobby-zs-lo/Bobby-zs-lo.github.io/main/aquatycoon-ota/web-bundle.zip?v=13",
+  "version": "2.13.0",
+  "buildNumber": 14,
+  "bundleUrl": "https://raw.githubusercontent.com/Bobby-zs-lo/Bobby-zs-lo.github.io/main/aquatycoon-ota/web-bundle.zip?v=14",
   "minApkVersionCode": 10,
-  "publishedAt": "2026-12-05T21:05:48Z",
-  "notesDa": "144 indtalte danske & engelske oplæsningsstemmer (virker 100 % på tablet!), akvarie-filter i Adopter-menuen og Annuller tager dig tilbage til Adopter!",
-  "notesEn": "144 pre-recorded Danish & English voice narrations (100% reliable on tablet!), target tank filter in Adopt menu, and Cancel returns to Adopt!"
+  "publishedAt": "2026-12-05T21:10:15Z",
+  "notesDa": "Nu kan du sælge ekstra fisk og unger til en venskabs-havpark for skaller direkte på dyrekortet!",
+  "notesEn": "You can now sell/rehome extra fish and babies to a partner park for Shells right from the animal card!"
 }
