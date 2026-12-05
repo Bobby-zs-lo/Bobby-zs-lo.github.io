@@ -1,9 +1,9 @@
 {
-  "version": "2.23.0",
-  "buildNumber": 27,
-  "bundleUrl": "https://raw.githubusercontent.com/Bobby-zs-lo/Bobby-zs-lo.github.io/main/aquatycoon-ota/web-bundle.zip?v=27",
+  "version": "2.24.0",
+  "buildNumber": 28,
+  "bundleUrl": "https://raw.githubusercontent.com/Bobby-zs-lo/Bobby-zs-lo.github.io/main/aquatycoon-ota/web-bundle.zip?v=28",
   "minApkVersionCode": 10,
-  "publishedAt": "2026-12-05T22:49:53Z",
-  "notesDa": "Ny oversigt over alle dyr i et akvarium (knappen 'Dyr' i topbaren og i Park-oversigten) med live statusbarer, sortering, 'Kun unger'-filter, direkte åbning af statuskort, skaller og salg!",
-  "notesEn": "New per-chamber Animals Overview roster (via the 'Animals' button in the top bar and Park Overview) with live stat bars, smart sorting, Babies-only filter, 1-tap Stat Card open, shell collection & safe Sell!"
+  "publishedAt": "2026-12-05T22:55:07Z",
+  "notesDa": "Du kan nu sælge et helt akvarium (i Park-oversigten eller nederst under Udstyr) og få 20 % af alt du har investeret i tanken, udstyr, pynt og fisk — mens sjældne ekspeditions-relikvier automatisk gemmes sikkert i dit skatkammer!",
+  "notesEn": "You can now sell a whole chamber (from Park Overview or the bottom of the Gear menu) for 20% of everything invested in the tank, upgrades, gear, decor & fish — while rare Expedition Relics safely return to your Vault!"
 }
