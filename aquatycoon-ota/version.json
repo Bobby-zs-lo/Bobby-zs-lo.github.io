@@ -1,0 +1,9 @@
+{
+  "version": "2.10.0",
+  "buildNumber": 10,
+  "bundleUrl": "https://bobby-zs-lo.github.io/aquatycoon-ota/web-bundle.zip?v=10",
+  "minApkVersionCode": 10,
+  "publishedAt": "2026-12-05T19:43:34Z",
+  "notesDa": "Live-opdateringer (OTA) aktiveret samt sikkerhedskopi af alle akvarier!",
+  "notesEn": "Live Over-The-Air (OTA) updates enabled plus family save backup & restore!"
+}
