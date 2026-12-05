@@ -1,9 +1,9 @@
 {
-  "version": "2.21.0",
-  "buildNumber": 25,
-  "bundleUrl": "https://raw.githubusercontent.com/Bobby-zs-lo/Bobby-zs-lo.github.io/main/aquatycoon-ota/web-bundle.zip?v=25",
+  "version": "2.22.0",
+  "buildNumber": 26,
+  "bundleUrl": "https://raw.githubusercontent.com/Bobby-zs-lo/Bobby-zs-lo.github.io/main/aquatycoon-ota/web-bundle.zip?v=26",
   "minApkVersionCode": 10,
-  "publishedAt": "2026-12-05T22:38:10Z",
-  "notesDa": "Nyt Aquaria-inspireret baggrundsmusik-tema til hvert af de 5 havkamre (Koralrev, Tangskov, Tidevandspøl, Tusmørkerev og Mytisk Helligdom) med bløde overgange ved kammerskift!",
-  "notesEn": "Bespoke Aquaria-inspired background music suite for all 5 ocean chambers (Coral Reef, Kelp Forest, Rocky Tidepool, Twilight Reef & Mythic Sanctuary) with smooth crossfades between biomes!"
+  "publishedAt": "2026-12-05T22:45:42Z",
+  "notesDa": "Du kan nu slå foderautomaten, bio-filteret og alt andet installeret udstyr til og fra individuelt for hvert enkelt akvarium under Udstyr!",
+  "notesEn": "You can now enable and disable the Auto-Feeder, Bio-Filter, and all other installed equipment independently for each chamber inside the Gear menu!"
 }
