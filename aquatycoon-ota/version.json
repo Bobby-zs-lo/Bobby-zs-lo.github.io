@@ -1,9 +1,9 @@
 {
-  "version": "2.20.2",
-  "buildNumber": 24,
-  "bundleUrl": "https://raw.githubusercontent.com/Bobby-zs-lo/Bobby-zs-lo.github.io/main/aquatycoon-ota/web-bundle.zip?v=24",
+  "version": "2.21.0",
+  "buildNumber": 25,
+  "bundleUrl": "https://raw.githubusercontent.com/Bobby-zs-lo/Bobby-zs-lo.github.io/main/aquatycoon-ota/web-bundle.zip?v=25",
   "minApkVersionCode": 10,
-  "publishedAt": "2026-12-05T22:29:38Z",
-  "notesDa": "Nu vokser akvariet også synligt i størrelse, når du udvider det (Str. I → IV Stort Oceanarium) med glidende animation og over dobbelt så meget reel plads til dekorationer!",
-  "notesEn": "Expanding a tank (Size I → IV Grand Oceanarium) now visibly animates the 2.5D glass tank wider & taller and pulls the camera back smoothly — giving over 2× real physical space for decorations!"
+  "publishedAt": "2026-12-05T22:38:10Z",
+  "notesDa": "Nyt Aquaria-inspireret baggrundsmusik-tema til hvert af de 5 havkamre (Koralrev, Tangskov, Tidevandspøl, Tusmørkerev og Mytisk Helligdom) med bløde overgange ved kammerskift!",
+  "notesEn": "Bespoke Aquaria-inspired background music suite for all 5 ocean chambers (Coral Reef, Kelp Forest, Rocky Tidepool, Twilight Reef & Mythic Sanctuary) with smooth crossfades between biomes!"
 }
