@@ -1,9 +1,9 @@
 {
-  "version": "2.20.0",
-  "buildNumber": 22,
-  "bundleUrl": "https://raw.githubusercontent.com/Bobby-zs-lo/Bobby-zs-lo.github.io/main/aquatycoon-ota/web-bundle.zip?v=22",
+  "version": "2.20.1",
+  "buildNumber": 23,
+  "bundleUrl": "https://raw.githubusercontent.com/Bobby-zs-lo/Bobby-zs-lo.github.io/main/aquatycoon-ota/web-bundle.zip?v=23",
   "minApkVersionCode": 10,
-  "publishedAt": "2026-12-05T22:22:03Z",
-  "notesDa": "Alle 5 Økonomi-faser er klar! Nu også med Dybhavs-Ekspeditioner (3 forskningsskibe, animeret dykker-radar, skattefangst & 6 eksklusive havskatte), 5 luksus-kabinetter, 5 lysstemninger, 4 Prestige-Monumenter, Dyrlæge & Hav-Spa, Foderlager, Foderautomat-beholder og Akvarie-udvidelser!",
-  "notesEn": "All 5 Economy Phases complete! Adds Deep-Sea Research Expeditions (3 illustrated vessels, animated sonar dive radar, treasure haul reveal & 6 exclusive relics) alongside Tank Expansions, Food Pantry & Auto-Feeder refills, Bio-Filter upkeep & Marine Vet Spa treats, 5 Cabinet Finishes, 5 Lighting Moods & 4 Prestige Monuments!"
+  "publishedAt": "2026-12-05T22:25:16Z",
+  "notesDa": "Rettet Havsvamp-Rudeviskeren så den nu igen tydeligt glider ud og pudser ruden med glimtende bobler – også når vandet allerede er helt rent!",
+  "notesEn": "Fixed the Sea-Sponge Glass Wiper so it visibly glides out and polishes the front glass in smooth S-curve passes with shimmering sparkles even when water is already clean!"
 }
