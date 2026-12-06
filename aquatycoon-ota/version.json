@@ -1,9 +1,9 @@
 {
-  "version": "2.25.0",
-  "buildNumber": 30,
-  "bundleUrl": "https://raw.githubusercontent.com/Bobby-zs-lo/Bobby-zs-lo.github.io/main/aquatycoon-ota/web-bundle.zip?v=30",
+  "version": "2.26.0",
+  "buildNumber": 31,
+  "bundleUrl": "https://raw.githubusercontent.com/Bobby-zs-lo/Bobby-zs-lo.github.io/main/aquatycoon-ota/web-bundle.zip?v=31",
   "minApkVersionCode": 10,
-  "publishedAt": "2026-12-05T23:09:16Z",
-  "notesDa": "Nu kan du knibe med to fingre for at zoome ind (op til 2,6×) og panorere rundt i hele akvariet — plus blød berørings-scrolling gennem alle dyr i dyreoversigten!",
-  "notesEn": "Pinch with two fingers to zoom smoothly into any aquarium (up to 2.6×) and drag to pan around — plus smooth touch scrolling through unlimited animals in the Chamber Animals Overview!"
+  "publishedAt": "2026-12-06T13:57:33Z",
+  "notesDa": "Balanceret foder- og appetit-økonomi: hver enkelt foderbid mætter nu realistisk efter dyrets størrelse og niveau (større fisk og ældre dyr kræver langt flere bidder), så foderlager og foderautomat bliver en rigtig og spændende løbende udgift!",
+  "notesEn": "Rebalanced food & appetite economy: each bite now restores realistic size- and level-scaled hunger (larger fish & Elders need far more food pieces!), making Food Pantry bags & Auto-Feeder refills a meaningful ongoing Shell spend!"
 }
