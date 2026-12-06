@@ -1,9 +1,9 @@
 {
-  "version": "2.28.0",
-  "buildNumber": 33,
-  "bundleUrl": "https://raw.githubusercontent.com/Bobby-zs-lo/Bobby-zs-lo.github.io/main/aquatycoon-ota/web-bundle.zip?v=33",
+  "version": "2.28.1",
+  "buildNumber": 34,
+  "bundleUrl": "https://raw.githubusercontent.com/Bobby-zs-lo/Bobby-zs-lo.github.io/main/aquatycoon-ota/web-bundle.zip?v=34",
   "minApkVersionCode": 10,
-  "publishedAt": "2026-12-06T20:05:38Z",
-  "notesDa": "Ny balance for pleje & udstyr: Havsvamp-rudevisker stopper ved 72% (puds selv for 100%), Bio-filtre kan stoppe til under 20%, genstridig glas-biofilm kræver håndpuds eller Havsalt, Foderautomat bruger nu dit rigtige foderlager (kun tørfoder — rovdyr og mytiske skal håndfodres!), og håndfodring giver 8 min. +25% vækst & skaller!",
-  "notesEn": "Anti-autopilot care rebalance: Sea-Sponge Wiper caps passive clarity at 72% (hand-scrub to 100%), Bio-Filters can clog below 20% with backpressure murk, stubborn front-glass biofilm requires hand-scrubbing or Pure Reef Salt, Auto-Feeder draws basic dry diets from your real Food Pantry (hand-feed Carnivores & Mythics!), and hand-feeding grants an 8-min Owner's Touch (+12 Mood, +25% XP & Shells)!"
+  "publishedAt": "2026-12-06T20:26:07Z",
+  "notesDa": "2-Spiller Multi-Touch Rettelse: Nu kan begge spillere frit trykke på alle knapper i bundbaren (skifte mad, Puds/Saml, Sonar, Grib, Hel, Hydro-Skjold m.m.) SAMTIDIG med at den anden spiller holder fingeren nede på skærmen eller styrer ubåden! Skjuler også glas-alger under ubådsdyk.",
+  "notesEn": "2-Player Multi-Touch Fix: Both players can now freely tap any dock button (switch food, Clean/Shells, Sonar, Grab, Heal, Hydro-Shield, etc.) simultaneously while the other player holds a finger down on the aquarium or steers the submarine! Also hides tank-glass algae spots during open-ocean submarine dives."
 }
