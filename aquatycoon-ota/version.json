@@ -1,9 +1,9 @@
 {
-  "version": "2.28.1",
-  "buildNumber": 34,
-  "bundleUrl": "https://raw.githubusercontent.com/Bobby-zs-lo/Bobby-zs-lo.github.io/main/aquatycoon-ota/web-bundle.zip?v=34",
+  "version": "2.28.2",
+  "buildNumber": 35,
+  "bundleUrl": "https://raw.githubusercontent.com/Bobby-zs-lo/Bobby-zs-lo.github.io/main/aquatycoon-ota/web-bundle.zip?v=35",
   "minApkVersionCode": 10,
-  "publishedAt": "2026-12-06T20:26:07Z",
-  "notesDa": "2-Spiller Multi-Touch Rettelse: Nu kan begge spillere frit trykke på alle knapper i bundbaren (skifte mad, Puds/Saml, Sonar, Grib, Hel, Hydro-Skjold m.m.) SAMTIDIG med at den anden spiller holder fingeren nede på skærmen eller styrer ubåden! Skjuler også glas-alger under ubådsdyk.",
-  "notesEn": "2-Player Multi-Touch Fix: Both players can now freely tap any dock button (switch food, Clean/Shells, Sonar, Grab, Heal, Hydro-Shield, etc.) simultaneously while the other player holds a finger down on the aquarium or steers the submarine! Also hides tank-glass algae spots during open-ocean submarine dives."
+  "publishedAt": "2026-12-06T20:43:16Z",
+  "notesDa": "2-Spiller rettelser: Hurtigt tryk på Redning & Ubåd åbner nu menuen rent uden at lukke igen med det samme, og havskatte vundet i Ubåds-spillet kan placeres direkte i akvariet i 2P-tilstand uden at spilde foder!",
+  "notesEn": "2-Player fixes: Quick taps on Rescue & Sub Dive now stay open cleanly without ghost-click auto-closing, and Relics won in Submarine Expeditions can now be placed directly onto the sand while still in 2P mode without wasting any food!"
 }
