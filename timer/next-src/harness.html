@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Test page: one moment of a world</title>
+<style>html,body{margin:0;height:100%;background:#000}canvas{display:block;width:100vw;height:100vh}</style></head>
+<body><canvas id="stage"></canvas>
+<script type="module">
+  // Test page, not part of the app: the checks in tests/e2e call show(state) and photograph the result. Choose the world with ?world=hoard.
+  import { createStage } from './src/render/stage.ts';
+  /** For the duel: window.take = [name of a shot, milliseconds] shows that shot at any time of the timer. */
+  const duelTakes = async () => {
+    const { ALL_SHOTS, directed } = await import('./src/duel/director.ts');
+    window.shots = ALL_SHOTS.map(s => ({ name: s.name, ms: s.ms, still: s.still }));
+    return { direct: fight => window.take ? { shot: ALL_SHOTS.find(s => s.name === window.take[0]), ms: window.take[1] } : directed(fight) };
+  };
+  /** For the hall: window.hall = { where, filmMs, place, ... } says where the visit is. Without it the time tells a whole visit: the film, some windows further (with &hurry past all of them), and in. */
+  const hallVisit = async () => {
+    const { loadPictures } = await import('./src/hall/pictures.ts'), { FILM_MS } = await import('./src/hall/film.ts'), { WORLDS } = await import('./src/worlds.ts');
+    const { Visit } = await import('./src/hall/visit.ts'), hurry = new URLSearchParams(location.search).has('hurry'), TAP_MS = hurry ? 800 : 1_900, TAPS = hurry ? 7 : 3;
+    const visitAt = ms => {
+      let now = 0; const visit = new Visit({ count: 8, now: () => now }), until = at => { now = Math.min(ms, at); return ms >= at; };
+      visit.come(0); visit.knock();
+      for (let k = 0; k < TAPS; k++) if (until(FILM_MS + k * TAP_MS)) visit.turn(1);
+      if (until(FILM_MS + TAPS * TAP_MS + 600)) visit.enter();
+      now = ms;
+      return visit.view();
+    };
+    return { pictures: await loadPictures(), worlds: WORLDS.map(w => w.id), visit: () => ({ where: 'hall', sinceMs: 0, waitedMs: 0, filmMs: FILM_MS, place: 0, speed: 0, first: 0, enterMs: 0, ...(window.hall ?? visitAt(window.now ?? 0)) }) };
+  };
+  const id = new URLSearchParams(location.search).get('world') ?? 'castle';
+  const open = {
+    castle: async () => ({ make: (await import('./src/castle/scene/world.ts')).createCastle, lightAt: (await import('./src/castle/light.ts')).lightAt }),
+    larder: async () => ({ make: (await import('./src/larder/scene/world.ts')).createLarder, lightAt: (await import('./src/larder/light.ts')).lightAt }),
+    hoard: async () => ({ make: (await import('./src/hoard/scene/world.ts')).createHoard, lightAt: (await import('./src/hoard/light.ts')).lightAt }),
+    dive: async () => ({ make: (await import('./src/dive/scene/world.ts')).createDive, lightAt: (await import('./src/dive/light.ts')).lightAt }),
+    star: async () => ({ make: (await import('./src/star/scene/world.ts')).createStar, lightAt: (await import('./src/star/light.ts')).lightAt }),
+    duel: async () => ({ make: (await import('./src/duel/scene/world.ts')).createDuel, lightAt: (await import('./src/duel/light.ts')).lightAt, more: await duelTakes() }),
+    angel: async () => ({ make: (await import('./src/angel/scene/world.ts')).createAngel, lightAt: (await import('./src/angel/light.ts')).lightAt }),
+    hall: async () => ({ make: (await import('./src/hall/scene/world.ts')).createHall, lightAt: () => null, more: await hallVisit() }),
+    magpie: async () => ({ make: (await import('./src/magpie/scene/world.ts')).createMagpie, lightAt: (await import('./src/magpie/light.ts')).lightAt }),
+  };
+  const [file, { make, lightAt, more }] = await Promise.all([fetch(`./${id}.glb`).then(r => r.arrayBuffer()), open[id]()]);
+  const canvas = document.getElementById('stage'), stage = createStage(canvas);
+  let heldLight = null;
+  const scenery = make(file, { daylight: (p, f) => heldLight ?? lightAt(p, f), ...more });
+  const gl = canvas.getContext('webgl2');
+  /** The picture of one moment, as bytes. Width and height must be small enough to compare quickly. */
+  window.pixels = change => { show(change); const px = new Uint8Array(gl.drawingBufferWidth * gl.drawingBufferHeight * 4); gl.readPixels(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight, gl.RGBA, gl.UNSIGNED_BYTE, px); return px; };
+  window.holdLight = at => { heldLight = at === null ? null : lightAt(at, 0); };
+  const fit = () => stage.resize(innerWidth, innerHeight, devicePixelRatio);
+  addEventListener('resize', fit); fit();
+  stage.show(scenery);
+  window.world = stage; window.scenery = scenery;
+  window.show = (change = {}) => {
+    const durationMs = change.durationMs ?? 300_000, progress = change.progress ?? 0;
+    const state = { phase: change.finaleMs ? 'finale' : 'working', progress, durationMs, elapsedMs: progress * durationMs, ambientMs: progress * durationMs + (change.finaleMs ?? 0), finaleMs: 0, settleMs: 0, stoodAtMs: 0, calm: false, ...change };
+    window.now = state.ambientMs;
+    stage.render(state);
+    return stage.facts();
+  };
+  show(); window.ready = true;
+</script></body></html>

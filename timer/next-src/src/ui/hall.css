@@ -1,0 +1,90 @@
+/* What stands on the page while somebody is in the hall of windows. */
+body[data-hall]:not([data-hall='entering']) { --sky: linear-gradient(#0a0a26, #1c1a52 55%, #0d0b2c); }
+body[data-hall] #chooser { visibility: hidden; }
+body[data-hall] #chooser > div { opacity: 0; visibility: hidden; transition: none; }
+body[data-hall] #chooser::before { opacity: 0; }
+
+#hall { position: fixed; inset: 0; }
+#hall > * { transition: opacity .5s, visibility .5s; }
+body:not([data-hall]) #hall, body[data-hall='entering'] #hall { visibility: hidden; }
+body:not([data-hall]) #hall > *, body[data-hall='entering'] #hall > * { opacity: 0; visibility: hidden; transition-duration: .2s; }
+body:not([data-hall='door']) #knock, body[data-loading] #knock,
+body:not([data-hall='door'], [data-hall='film']) #skip,
+body:not([data-hall='hall']) :is(#glass, #plate, #row) { opacity: 0; visibility: hidden; }
+/* The window button must be able to take the focus at once. */
+body[data-hall='hall'] #glass { transition: none; }
+
+/* ── the doors ─────────────────────────────────────────────────────────── */
+#knock, #glass { position: absolute; inset: 0; width: 100%; background: none; }
+#knock { display: grid; align-items: end; justify-items: center; padding-bottom: calc(var(--edge-bottom) + var(--u) * 92); }
+#knock span {
+  color: #fff1cf; font-size: calc(var(--u) * 25); letter-spacing: .03em;
+  text-shadow: 0 0 calc(var(--u) * 16) rgb(255 190 90 / .75), 0 calc(var(--u) * 1) calc(var(--u) * 3) rgb(8 6 32 / .9);
+  animation: call 3s ease-in-out infinite;
+}
+@keyframes call { 50% { opacity: .66; } }
+#knock:focus-visible, #glass:focus-visible { outline: none; box-shadow: none; }
+#knock:focus-visible span, #glass:focus-visible ~ #plate {
+  outline: max(2px, calc(var(--u) * 2.4)) solid #ffe9bf; outline-offset: calc(var(--u) * 7); border-radius: calc(var(--u) * 8);
+}
+#skip {
+  position: absolute; right: calc(var(--edge-right) - var(--u) * 4); bottom: calc(var(--edge-bottom) + var(--u) * 4);
+  min-width: max(48px, calc(var(--u) * 74)); height: max(44px, calc(var(--u) * 42)); padding: 0 calc(var(--u) * 18); border-radius: 99px;
+  background: rgb(14 12 44 / .55); color: #ffe9bf; font-size: calc(var(--u) * 17); box-shadow: 0 0 0 1px rgb(217 176 106 / .55);
+}
+/* While the hall is on its way: a line of light, as between two doors. */
+#wait {
+  position: fixed; inset: 0; margin: auto; width: max(2px, calc(var(--u) * 2)); height: 34%; border-radius: 99px; pointer-events: none;
+  background: linear-gradient(transparent, #ffd98a 30% 70%, transparent); box-shadow: 0 0 calc(var(--u) * 26) calc(var(--u) * 5) rgb(255 186 84 / .4);
+  opacity: 0; transition: opacity .6s;
+}
+body[data-loading]:is([data-hall='door'], [data-hall='hall']) #wait { opacity: 1; animation: breathe 2.4s ease-in-out infinite; }
+@keyframes breathe { 50% { opacity: .35; transform: scaleY(.72); } }
+
+/* The floor grows dark towards the edge of the screen, so names and small windows stand out. */
+#hall::before {
+  content: ''; position: absolute; inset: auto 0 0; height: calc(var(--u) * 240); pointer-events: none; opacity: 0; transition: opacity .5s;
+  background: linear-gradient(transparent, rgb(9 7 34 / .55) 45%, rgb(9 7 34 / .86));
+}
+body[data-hall='hall'] #hall::before { opacity: 1; }
+
+/* ── the window in front ───────────────────────────────────────────────── */
+#glass { touch-action: none; }
+#plate { position: absolute; pointer-events: none; color: #fff3da; text-shadow: 0 0 calc(var(--u) * 14) rgb(8 6 34 / .95), 0 calc(var(--u) * 1) calc(var(--u) * 3) rgb(8 6 34 / .9); }
+#window-name { font-size: calc(var(--u) * 38); line-height: 1.08; }
+#window-line { margin-top: calc(var(--u) * 3); font-size: calc(var(--u) * 18); color: #f4d9a0; }
+#plate.new > * { animation: unveil .55s ease-out; }
+@keyframes unveil { from { opacity: 0; transform: translateY(calc(var(--u) * 7)); } }
+
+/* ── the small windows ─────────────────────────────────────────────────── */
+#row { position: absolute; display: flex; --small: min(calc(var(--u) * 41), 11.4vw); }
+#row button { display: grid; place-items: end center; width: max(36px, calc(var(--small) + min(calc(var(--u) * 5), 1vw))); height: max(72px, calc(var(--small) * 2.35)); padding: 0; background: none; }
+#row i {
+  width: calc(var(--small) * .84); aspect-ratio: 96 / 206; opacity: .62; transform-origin: bottom;
+  background: url('/hall-windows.webp') calc(var(--at) * 100%) 0 / 800% 100%; filter: drop-shadow(0 calc(var(--u) * 2) calc(var(--u) * 4) rgb(6 4 28 / .8));
+  transition: transform .35s var(--spring), opacity .35s;
+}
+#row button[aria-current] i { opacity: 1; transform: scale(1.19); filter: drop-shadow(0 0 calc(var(--u) * 7) rgb(255 200 104 / .85)); }
+#row button:active i { transform: scale(1.06); }
+#row button:focus-visible { outline: max(2px, calc(var(--u) * 2.4)) solid #ffe9bf; outline-offset: 0; border-radius: calc(var(--u) * 8); box-shadow: none; }
+@media (hover: hover) { #row button:hover i { opacity: 1; } }
+
+@media (orientation: portrait) {
+  #plate { left: calc(var(--u) * 14); right: calc(var(--u) * 14); bottom: calc(var(--edge-bottom) + var(--u) * 107); text-align: center; }
+  #row { left: 0; right: 0; bottom: calc(var(--edge-bottom) - var(--u) * 2); justify-content: center; }
+  body[data-hall] #controls { display: flex; }
+}
+@media (orientation: landscape) {
+  #hall::before { height: calc(var(--u) * 130); }
+  #knock { padding-bottom: calc(var(--edge-bottom) - var(--u) * 6); }
+  #plate { left: calc(var(--edge-left) + var(--u) * 8); bottom: calc(var(--edge-bottom) + var(--u) * 2); }
+  #window-name { font-size: calc(var(--u) * 34); }
+  #row { right: calc(var(--edge-right) - var(--u) * 2); bottom: calc(var(--edge-bottom) - var(--u) * 4); --small: calc(var(--u) * 34); }
+  body[data-hall] #controls { top: var(--edge-top); right: var(--edge-right); translate: none; --round: 48px; }
+}
+@media (min-width: 600px) and (min-height: 600px) and (orientation: portrait) { #row { --small: calc(var(--u) * 46); } }
+@media (min-width: 600px) and (min-height: 600px) and (orientation: landscape) { #row { --small: calc(var(--u) * 38); } }
+
+/* The hall may be missing: then the page is the whole menu, and says why at the top. */
+body[data-hall] #trouble { inset: calc(var(--edge-top) + var(--u) * 76) 0 auto; }
+@media (prefers-reduced-motion: reduce) { #wait { opacity: 0 !important; } }

@@ -1,0 +1,29 @@
+{
+  "name": "pixel-timer-next",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The new engine behind Pixel Timer. Built to static files that the site serves from the folder above.",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite",
+    "test": "node --test \"tests/*.test.ts\"",
+    "coverage": "node --test --experimental-test-coverage --test-coverage-include=\"src/core/**\" \"tests/*.test.ts\"",
+    "typecheck": "tsc",
+    "build": "tsc && vite build && node tools/place.ts",
+    "build:phone": "tsc && vite build --mode phone"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "@types/three": "0.188.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.6"
+  },
+  "dependencies": {
+    "@fontsource/fredoka": "6.0.0",
+    "@fontsource/libertinus-serif": "6.0.1",
+    "three": "0.188.0"
+  }
+}

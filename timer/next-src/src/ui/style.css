@@ -1,0 +1,275 @@
+@font-face {
+  font-family: Fredoka;
+  src: url('@fontsource/fredoka/files/fredoka-latin-600-normal.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Libertinus Serif';
+  src: url('@fontsource/libertinus-serif/files/libertinus-serif-latin-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+/* --u is the drawing unit of the approved layout: 1/390 of the shorter side, a little less on tablets. */
+:root {
+  --u: calc(min(100vw, 100dvh) / 390);
+  --ink: #3b3560;
+  --lamp: #ffce4f;
+  --text: #fff;
+  --paper: rgb(255 255 255 / .93);
+  --face: 600 calc(var(--u) * 20) / 1.2 Fredoka, 'Arial Rounded MT Bold', system-ui, sans-serif;
+  --chosen: var(--ink);          /* the quick pick that counts */
+  --on-chosen: #fff;
+  --rim: 0 0 #0000;              /* a line around buttons */
+  --go: linear-gradient(#ffdc72, #ffc23a);
+  --go-edge: #d98f1c;
+  --go-ink: #3b3560;
+  --sky: linear-gradient(#4db4f0, #aee0f5 60%, #e9f6ee);
+  --shade: rgb(26 22 66 / .5);
+  --edge-top: max(calc(var(--u) * 14), env(safe-area-inset-top));
+  --edge-right: max(calc(var(--u) * 18), env(safe-area-inset-right));
+  --edge-bottom: max(calc(var(--u) * 14), env(safe-area-inset-bottom));
+  --edge-left: max(calc(var(--u) * 18), env(safe-area-inset-left));
+  --spring: cubic-bezier(.3, 1.7, .5, 1);
+  --round: max(48px, calc(var(--u) * 54));
+}
+@media (min-width: 600px) and (min-height: 600px) { :root { --u: calc(min(100vw, 100dvh) / 390 * .8); } }
+@media (min-width: 600px) and (min-height: 600px) and (orientation: portrait) { :root { --u: calc(min(100vw, 100dvh) / 390 * .68); } }
+
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+body {
+  font: var(--face);
+  color: var(--text);
+  background: var(--sky);
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  touch-action: manipulation;
+}
+[hidden] { display: none !important; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+#stage, #veil { position: fixed; inset: 0; width: 100%; height: 100%; }
+#stage { display: block; opacity: 1; transition: opacity .7s ease-out; }
+body[data-loading] #stage { opacity: 0; }
+#veil { background: var(--sky); opacity: 0; pointer-events: none; transition: opacity .32s ease-in-out; }
+body[data-veiled] #veil { opacity: 1; }
+body[data-veiled='light'] #veil { background: #fff9ea; }
+
+/* ── the clock ─────────────────────────────────────────────────────────── */
+.top { position: fixed; text-shadow: 0 calc(var(--u) * 2) calc(var(--u) * 9) var(--shade), 0 calc(var(--u) * 1) calc(var(--u) * 2) rgb(26 22 66 / .35); }
+#face { display: grid; justify-items: center; transition: opacity .3s, transform .5s var(--spring); }
+#time { font-size: calc(var(--u) * 96); line-height: 1; white-space: nowrap; display: flex; }
+#time .digit { display: inline-block; width: .61em; text-align: center; }
+#time .colon { width: .3em; text-align: center; transform: translateY(-.05em); }
+body[data-phase='finale'] #time { font-size: calc(var(--u) * 64); }
+#chapter { font-size: calc(var(--u) * 21); margin-top: calc(var(--u) * 2); }
+#lamps { display: flex; gap: calc(var(--u) * 7.5); height: calc(var(--u) * 16); margin-top: calc(var(--u) * 9); align-items: center; }
+#lamps i {
+  width: calc(var(--u) * 11.5); aspect-ratio: 1; border-radius: 50%;
+  background: rgb(255 255 255 / .35); border: calc(var(--u) * 1.7) solid #fff;
+  box-shadow: 0 calc(var(--u) * 1) calc(var(--u) * 6) var(--shade);
+  transition: background .5s, transform .5s var(--spring);
+}
+#lamps i.lit { background: var(--lamp); }
+#lamps i.here { background: var(--lamp); transform: scale(1.36); }
+
+/* ── round buttons ─────────────────────────────────────────────────────── */
+button { font: inherit; color: var(--ink); border: 0; cursor: pointer; touch-action: manipulation; }
+button:focus-visible { outline: calc(var(--u) * 3.5) solid var(--ink); outline-offset: calc(var(--u) * 1); box-shadow: 0 0 0 calc(var(--u) * 8) #fff; }
+.round {
+  position: relative; flex: none; display: grid; place-content: center;
+  width: var(--round); height: var(--round); border-radius: 50%; padding: 0;
+  background: var(--paper); box-shadow: var(--rim), 0 calc(var(--u) * 3) calc(var(--u) * 11) rgb(26 22 66 / .38);
+  transition: transform .25s var(--spring);
+}
+.round:active, #start:active, #picks button:active { transform: scale(.92); }
+.round > svg:first-child { width: calc(var(--round) * .46); height: calc(var(--round) * .46); fill: currentColor; display: block; }
+.ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); pointer-events: none; }
+.ring circle { fill: none; stroke: #ff7a59; stroke-width: 5; stroke-dasharray: 173; stroke-dashoffset: 173; stroke-linecap: round; opacity: 0; transition: stroke-dashoffset .2s, opacity .2s; }
+.held .ring circle { opacity: 1; stroke-dashoffset: 0; transition: stroke-dashoffset var(--hold) linear, opacity .1s; }
+
+/* Above the dial and the hall, whose empty parts would catch the touch. */
+#controls { position: fixed; z-index: 1; display: flex; gap: calc(var(--u) * 24); transition: opacity .3s; pointer-events: none; }
+#controls > button { pointer-events: auto; }
+#hint {
+  position: fixed; padding: calc(var(--u) * 7) calc(var(--u) * 15); border-radius: 99px; font-size: calc(var(--u) * 17);
+  background: var(--ink); opacity: 0; transform: scale(.85); transition: opacity .2s, transform .25s var(--spring); pointer-events: none;
+}
+#hint.shown { opacity: 1; transform: none; }
+
+/* ── choosing the length ───────────────────────────────────────────────── */
+#dial { display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 14); }
+#dial .round { --round: max(48px, calc(var(--u) * 52)); }
+#minutes { font-size: calc(var(--u) * 96); line-height: 1; min-width: 1.24em; text-align: center; }
+#unit { text-align: center; font-size: calc(var(--u) * 21); margin-top: calc(var(--u) * 2); }
+.bottom { position: fixed; display: grid; gap: calc(var(--u) * 14); justify-items: center; }
+#picks { display: flex; gap: calc(var(--u) * 7); }
+#picks button {
+  min-width: max(44px, calc(var(--u) * 50)); height: max(44px, calc(var(--u) * 44)); border-radius: calc(var(--u) * 16);
+  background: var(--paper); font-size: calc(var(--u) * 20); box-shadow: var(--rim), 0 calc(var(--u) * 3) calc(var(--u) * 10) rgb(26 22 66 / .3);
+  transition: transform .25s var(--spring), background .2s;
+}
+#picks button[aria-pressed='true'] { background: var(--chosen); color: var(--on-chosen); }
+#start {
+  height: max(54px, calc(var(--u) * 64)); padding: 0 calc(var(--u) * 62); border-radius: 99px; font-size: calc(var(--u) * 30);
+  color: var(--go-ink); background: var(--go); box-shadow: 0 calc(var(--u) * 5) 0 var(--go-edge), 0 calc(var(--u) * 11) calc(var(--u) * 18) rgb(26 22 66 / .35);
+  transition: transform .25s var(--spring);
+}
+
+#windows {
+  display: flex; align-items: center; gap: calc(var(--u) * 9); width: fit-content; min-height: max(44px, calc(var(--u) * 46)); margin: calc(var(--u) * 12) auto 0; padding: 0 calc(var(--u) * 22) 0 calc(var(--u) * 17); border-radius: 99px;
+  background: var(--paper); font-size: calc(var(--u) * 21); box-shadow: var(--rim), 0 calc(var(--u) * 3) calc(var(--u) * 11) rgb(26 22 66 / .38);
+  transition: transform .25s var(--spring);
+}
+#windows svg { width: calc(var(--u) * 21); height: calc(var(--u) * 24); }
+#windows:active { transform: scale(.95); }
+
+/* ── which part is on ──────────────────────────────────────────────────── */
+#chooser > div { transition: opacity .3s, transform .5s var(--spring), visibility .3s; }
+body:not([data-phase='ready']) #chooser > div, body[data-phase='ready'] :is(#face, #hits, #home, #main) { opacity: 0; visibility: hidden; pointer-events: none; }
+/* Shown at once, because the Start button must be able to take the focus. */
+body[data-phase='ready'] #chooser > div { transition: opacity .3s, transform .5s var(--spring); }
+body:not([data-phase='ready']) .bottom { transform: translateY(calc(var(--u) * 40)); }
+body[data-phase='ready'] #face { transform: translateY(calc(var(--u) * -20)); }
+#home, #main { transition: opacity .3s, visibility .3s, transform .25s var(--spring); }
+body[data-phase='paused'] #time { animation: wait 2s ease-in-out infinite; }
+body[data-soon] #time { animation: beat 1s ease-out infinite; }
+@keyframes wait { 50% { opacity: .55; } }
+@keyframes beat { 0% { transform: scale(1.1); } 45%, 100% { transform: none; } }
+#chapter.new, body[data-phase='finale'] #time { animation: arrive .6s var(--spring); }
+@keyframes arrive { from { opacity: 0; transform: translateY(calc(var(--u) * 10)) scale(.9); } }
+
+#trouble { position: fixed; inset: auto 0 38%; margin: auto; width: fit-content; max-width: 84vw; padding: calc(var(--u) * 14) calc(var(--u) * 20); border-radius: calc(var(--u) * 18); background: var(--paper); color: var(--ink); text-align: center; pointer-events: none; }
+#facts { position: fixed; left: 8px; bottom: 8px; padding: 6px 10px; border-radius: 8px; background: rgb(0 0 0 / .65); font: 12px/1.4 ui-monospace, monospace; white-space: pre; pointer-events: none; z-index: 2; }
+@media (orientation: portrait) { #facts { bottom: auto; top: calc(var(--edge-top) + var(--u) * 172); } }
+
+/* ── night, gold and glass: the hall and every world with this look ────── */
+body:is([data-look='night'], [data-hall]) {
+  --ink: #ffe9bf;
+  --text: #fff3da;
+  --lamp: #ffcf4d;
+  --paper: rgb(20 18 58 / .88);
+  --shade: rgb(4 6 30 / .75);
+  --face: 700 calc(var(--u) * 20) / 1.2 'Libertinus Serif', 'Palatino Linotype', Palatino, 'Book Antiqua', serif;
+  --chosen: linear-gradient(#ffdf8a, #e9ab3c);
+  --on-chosen: #2a1a4a;
+  --rim: 0 0 0 max(1.5px, calc(var(--u) * 1.7)) #d9b06a;
+  --go: linear-gradient(#ffe08c, #eaa93a);
+  --go-edge: #8a5420;
+  --go-ink: #2a1a4a;
+}
+body:is([data-look='night'], [data-hall]) #time .digit { width: .53em; }
+body:is([data-look='night'], [data-hall]) #time .colon { width: .28em; transform: translateY(-.04em); }
+body:is([data-look='night'], [data-hall]) #lamps i { border-radius: calc(var(--u) * 1); rotate: 45deg; width: calc(var(--u) * 10); border: calc(var(--u) * 1.2) solid rgb(255 236 200 / .55); background: rgb(190 180 230 / .22); }
+body:is([data-look='night'], [data-hall]) #lamps i:is(.lit, .here) { background: linear-gradient(135deg, #ffe695, #f2b136); border-color: #fff0c4; }
+body:is([data-look='night'], [data-hall]) button:focus-visible { outline-color: #ffe9bf; box-shadow: 0 0 0 calc(var(--u) * 8) #14123a; }
+/* The moon stands behind the choices when the screen is held sideways. */
+#chooser::before { content: none; position: fixed; inset: 0 45% 0 0; z-index: -1; background: linear-gradient(90deg, rgb(8 11 44 / .72), rgb(8 11 44 / .5) 45%, transparent); transition: opacity .3s; pointer-events: none; }
+body:is([data-look='night'], [data-hall]) #hint { background: rgb(20 18 58 / .95); }
+/* The Castle: a bright day. The Hoard: a night over the harbour. */
+body[data-world='castle'] { --sky: linear-gradient(#4db4f0, #aee0f5 60%, #e9f6ee); }
+body[data-world='hoard'] { --sky: linear-gradient(#0a1033, #22368a 70%, #3c62b0); }
+
+/* The Dive: bright water instead of the night. */
+body[data-world='dive'] {
+  --sky: linear-gradient(#1a58a8, #ffe2ae 26%, #7ff0dc 28%, #14709f 66%, #0d3a72);
+}
+
+/* The Magpie Bridge: blue dusk with a rosy belt. */
+body[data-world='magpie'] {
+  --sky: linear-gradient(#070c36, #1c2c7c 30%, #5a4ab0 46%, #1c2a86 62%, #0c1250);
+}
+
+/* The Star Keeper: a deep blue night, brighter where the clouds begin. */
+body[data-world='star'] {
+  --sky: linear-gradient(#050a2a, #111f5c 38%, #2c4a9e 60%, #6f95e6 68%, #57598c 74%, #6c6a94);
+}
+
+/* The Rift Warden: a violet storm. Its health takes the place of the lamps. */
+body[data-world='duel'] {
+  --sky: linear-gradient(#1e1858, #40309a 45%, #7a5ae0 70%, #1a1548);
+  --shade: rgb(8 4 34 / .85);
+}
+#foe { width: calc(var(--u) * 268); margin-top: calc(var(--u) * 7); }
+#health {
+  position: relative; height: calc(var(--u) * 19); margin: 0 calc(var(--u) * 6); padding: calc(var(--u) * 2.6); transform: skewX(-24deg);
+  background: rgb(26 14 44 / .72); border: calc(var(--u) * 1.7) solid #f0cf86; box-shadow: 0 calc(var(--u) * 2) calc(var(--u) * 9) var(--shade);
+}
+#health :is(b, i) { position: absolute; inset: calc(var(--u) * 2.6); transform: scaleX(var(--left, 1)); transform-origin: left; }
+#health b { background: #fff3c8; transition: transform .45s .16s ease-out; }        /* what the last blow took stays a moment */
+#health i { background: linear-gradient(#ffd27a, #ff9a30 45%, #e8481c); }
+#health::after { content: ''; position: absolute; inset: calc(var(--u) * 1); background: repeating-linear-gradient(90deg, transparent 0 calc(10% - var(--u) * 1.8), #1d1036 calc(10% - var(--u) * 1.8) 10%); }
+#foe p { display: flex; justify-content: space-between; margin: calc(var(--u) * 3) calc(var(--u) * 4) 0 calc(var(--u) * 1); font-size: calc(var(--u) * 13.5); }
+#foe-name { text-transform: uppercase; letter-spacing: .03em; }
+#foe-rank { color: #ffe2a4; }
+#hits { position: fixed; display: grid; justify-items: end; line-height: .95; rotate: -7deg; color: #fff6e0; pointer-events: none; transition: opacity .3s;
+  text-shadow: 0 0 calc(var(--u) * 3) #3a0d1c, calc(var(--u) * 1.6) calc(var(--u) * 1.6) 0 #3a0d1c, calc(var(--u) * -1.2) calc(var(--u) * -1.2) 0 #3a0d1c, 0 calc(var(--u) * 3) calc(var(--u) * 10) var(--shade); }
+#hits b { font-size: calc(var(--u) * 47); font-style: italic; }
+#hits span { font-size: calc(var(--u) * 21); font-style: italic; color: #ffc35a; margin-right: calc(var(--u) * -4); }
+#hits.new b { animation: struck .32s ease-out; }
+@keyframes struck { from { transform: scale(1.38); color: #ffd36a; } }
+
+/* ── The Larder: a warm autumn evening ─────────────────────────────────── */
+body[data-world='larder']:not([data-hall]) {
+  --ink: #4a2f2a;
+  --shade: rgb(48 24 62 / .55);
+  --go-ink: #4a2f2a;
+}
+body[data-world='larder'] {
+  --sky: linear-gradient(#3a94de, #93d2ee 60%, #fff0c4);
+}
+
+/* ── upright ───────────────────────────────────────────────────────────── */
+@media (orientation: portrait) {
+  .top { top: calc(var(--edge-top) + var(--u) * 16); left: 0; right: 0; }
+  #controls, .bottom { left: 0; right: 0; bottom: calc(var(--edge-bottom) + var(--u) * 17); justify-content: center; }
+  #hits { right: calc(var(--edge-right) + var(--u) * 2); top: calc(var(--edge-top) + var(--u) * 232); }
+  #hint { bottom: calc(var(--edge-bottom) + var(--u) * 17 + var(--round) + var(--u) * 14); left: 50%; translate: -50% 0; }
+  body[data-phase='ready'] #controls { inset: calc(var(--edge-top) + var(--u) * 4) calc(var(--edge-right) - var(--u) * 6) auto auto; --round: 48px; }
+  body[data-phase='ready'] :is(#home, #main) { display: none; }
+}
+
+/* ── sideways ──────────────────────────────────────────────────────────── */
+@media (orientation: landscape) {
+  #face { top: calc(var(--edge-top) + var(--u) * 12); left: calc(var(--edge-left) + var(--u) * 26); justify-items: start; }
+  #time { font-size: calc(var(--u) * 76); margin-left: -.05em; }
+  body[data-phase='finale'] #time { font-size: calc(var(--u) * 48); margin: 0; }
+  #chapter { font-size: calc(var(--u) * 18); }
+  #foe { width: calc(var(--u) * 236); margin-left: calc(var(--u) * -2); }
+  #hits { right: calc(var(--edge-right) + var(--u) * 26 + var(--round)); top: calc(var(--edge-top) + var(--u) * 14); }
+  #controls { flex-direction: column; right: calc(var(--edge-right) + var(--u) * 6); top: 50%; translate: 0 -50%; }
+  #hint { right: calc(var(--edge-right) + var(--u) * 20 + var(--round)); top: calc(50% - var(--round) - var(--u) * 42); }
+  #chooser { position: fixed; left: calc(var(--edge-left) + var(--u) * 6); top: 0; bottom: 0; display: grid; align-content: center; justify-items: center; gap: calc(var(--u) * 16); }
+  #chooser .top, #chooser .bottom { position: static; }
+  #dial { gap: calc(var(--u) * 6); }
+  #minutes { font-size: calc(var(--u) * 80); }
+  #unit { font-size: calc(var(--u) * 18); margin: 0; }
+  #windows { margin-top: calc(var(--u) * 6); }
+  #picks { display: grid; grid-template-columns: repeat(3, auto); gap: calc(var(--u) * 8); }
+  #picks button { min-width: max(48px, calc(var(--u) * 58)); }
+  #start { padding: 0 calc(var(--u) * 52); height: max(50px, calc(var(--u) * 58)); }
+  body[data-phase='ready'] :is(#home, #main) { display: none; }
+}
+
+/* The Angel Mech: green northern lights over the ice. */
+body[data-world='angel'] { --sky: linear-gradient(#060f30, #123a6e 48%, #3fa7a8 66%, #0b2a4a 68%, #041a30); }
+
+/* On the smallest phones the plus button would touch the sound button. */
+@media (orientation: portrait) and (max-width: 359px) { #chooser .top { top: calc(var(--edge-top) + 52px); } }
+
+/* On tablets held sideways the buttons sit lower, clear of the windmill. */
+@media (orientation: landscape) and (min-width: 600px) and (min-height: 600px) { #hits { right: calc(var(--edge-right) + var(--u) * 10); } #controls { top: 64%; } #hint { top: calc(64% - var(--round) - var(--u) * 42); } }
+
+@media (orientation: landscape) {
+  body:is([data-look='night'], [data-hall]) #chooser::before { content: ''; }
+  body:not([data-phase='ready']) #chooser::before { opacity: 0; }
+}
+/* In The Hoard the ship's beak points at the first button. */
+@media (orientation: landscape) and (min-width: 600px) and (min-height: 600px) { body[data-world='hoard'] #controls { top: 75%; } body[data-world='hoard'] #hint { top: calc(75% - var(--round) - var(--u) * 42); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
+  .held .ring circle { transition-duration: var(--hold) !important; }
+}
