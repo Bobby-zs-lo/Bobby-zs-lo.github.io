@@ -1,4 +1,4 @@
-import{Ki as e,qi as t}from"./index-CYHq_EMe.js";function n(n){return{uLampAt:{value:Array.from({length:n},()=>new t)},uLampColor:{value:Array.from({length:n},()=>new e)}}}var r=e=>`
+import{Ki as e,qi as t}from"./index-DnnXmLpc.js";function n(n){return{uLampAt:{value:Array.from({length:n},()=>new t)},uLampColor:{value:Array.from({length:n},()=>new e)}}}var r=e=>`
 uniform vec4 uLampAt[${e}];
 uniform vec3 uLampColor[${e}];
 varying vec3 vLampLight;

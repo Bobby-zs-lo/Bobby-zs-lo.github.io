@@ -34,6 +34,7 @@
   --edge-left: max(calc(var(--u) * 18), env(safe-area-inset-left));
   --spring: cubic-bezier(.3, 1.7, .5, 1);
   --round: max(48px, calc(var(--u) * 54));
+  --between: calc(var(--u) * 18);
 }
 @media (min-width: 600px) and (min-height: 600px) { :root { --u: calc(min(100vw, 100dvh) / 390 * .8); } }
 @media (min-width: 600px) and (min-height: 600px) and (orientation: portrait) { :root { --u: calc(min(100vw, 100dvh) / 390 * .68); } }
@@ -91,8 +92,14 @@ button:focus-visible { outline: calc(var(--u) * 3.5) solid var(--ink); outline-o
 .held .ring circle { opacity: 1; stroke-dashoffset: 0; transition: stroke-dashoffset var(--hold) linear, opacity .1s; }
 
 /* Above the dial and the hall, whose empty parts would catch the touch. */
-#controls { position: fixed; z-index: 1; display: flex; gap: calc(var(--u) * 24); transition: opacity .3s; pointer-events: none; }
+#controls { position: fixed; z-index: 1; display: flex; gap: var(--between); transition: opacity .3s; pointer-events: none; }
 #controls > button { pointer-events: auto; }
+/* Golden while the timer hurries, with the speed instead of the arrows. */
+#fast { font-size: calc(var(--round) * .43); }
+#fast[data-on] { background: var(--go); color: var(--go-ink); }
+#fast[data-on] svg, #fast:not([data-on]) #rate { display: none; }
+#fast:disabled { opacity: .45; cursor: default; transform: none; }
+body[data-phase='finale'] #fast { display: none; }
 #hint {
   position: fixed; padding: calc(var(--u) * 7) calc(var(--u) * 15); border-radius: 99px; font-size: calc(var(--u) * 17);
   background: var(--ink); opacity: 0; transform: scale(.85); transition: opacity .2s, transform .25s var(--spring); pointer-events: none;
@@ -128,12 +135,12 @@ button:focus-visible { outline: calc(var(--u) * 3.5) solid var(--ink); outline-o
 
 /* ── which part is on ──────────────────────────────────────────────────── */
 #chooser > div { transition: opacity .3s, transform .5s var(--spring), visibility .3s; }
-body:not([data-phase='ready']) #chooser > div, body[data-phase='ready'] :is(#face, #hits, #home, #main) { opacity: 0; visibility: hidden; pointer-events: none; }
+body:not([data-phase='ready']) #chooser > div, body[data-phase='ready'] :is(#face, #hits, #home, #main, #fast) { opacity: 0; visibility: hidden; pointer-events: none; }
 /* Shown at once, because the Start button must be able to take the focus. */
 body[data-phase='ready'] #chooser > div { transition: opacity .3s, transform .5s var(--spring); }
 body:not([data-phase='ready']) .bottom { transform: translateY(calc(var(--u) * 40)); }
 body[data-phase='ready'] #face { transform: translateY(calc(var(--u) * -20)); }
-#home, #main { transition: opacity .3s, visibility .3s, transform .25s var(--spring); }
+#home, #main, #fast { transition: opacity .3s, visibility .3s, transform .25s var(--spring); }
 body[data-phase='paused'] #time { animation: wait 2s ease-in-out infinite; }
 body[data-soon] #time { animation: beat 1s ease-out infinite; }
 @keyframes wait { 50% { opacity: .55; } }
@@ -228,7 +235,7 @@ body[data-world='larder'] {
   #hits { right: calc(var(--edge-right) + var(--u) * 2); top: calc(var(--edge-top) + var(--u) * 232); }
   #hint { bottom: calc(var(--edge-bottom) + var(--u) * 17 + var(--round) + var(--u) * 14); left: 50%; translate: -50% 0; }
   body[data-phase='ready'] #controls { inset: calc(var(--edge-top) + var(--u) * 4) calc(var(--edge-right) - var(--u) * 6) auto auto; --round: 48px; }
-  body[data-phase='ready'] :is(#home, #main) { display: none; }
+  body[data-phase='ready'] :is(#home, #main, #fast) { display: none; }
 }
 
 /* ── sideways ──────────────────────────────────────────────────────────── */
@@ -239,8 +246,10 @@ body[data-world='larder'] {
   #chapter { font-size: calc(var(--u) * 18); }
   #foe { width: calc(var(--u) * 236); margin-left: calc(var(--u) * -2); }
   #hits { right: calc(var(--edge-right) + var(--u) * 26 + var(--round)); top: calc(var(--edge-top) + var(--u) * 14); }
-  #controls { flex-direction: column; right: calc(var(--edge-right) + var(--u) * 6); top: 50%; translate: 0 -50%; }
-  #hint { right: calc(var(--edge-right) + var(--u) * 20 + var(--round)); top: calc(50% - var(--round) - var(--u) * 42); }
+  /* The middle of the four buttons; all of them always stay on the screen. The hint stands beside the first. */
+  body { --middle: 50%; --column: min(var(--middle), 100% - var(--edge-bottom) - var(--round) * 2 - var(--between) * 1.5 - var(--u) * 10); }
+  #controls { flex-direction: column; right: calc(var(--edge-right) + var(--u) * 6); top: var(--column); translate: 0 -50%; }
+  #hint { right: calc(var(--edge-right) + var(--u) * 20 + var(--round)); top: calc(var(--column) - (var(--round) + var(--between)) * 1.5); translate: 0 -50%; }
   #chooser { position: fixed; left: calc(var(--edge-left) + var(--u) * 6); top: 0; bottom: 0; display: grid; align-content: center; justify-items: center; gap: calc(var(--u) * 16); }
   #chooser .top, #chooser .bottom { position: static; }
   #dial { gap: calc(var(--u) * 6); }
@@ -250,7 +259,7 @@ body[data-world='larder'] {
   #picks { display: grid; grid-template-columns: repeat(3, auto); gap: calc(var(--u) * 8); }
   #picks button { min-width: max(48px, calc(var(--u) * 58)); }
   #start { padding: 0 calc(var(--u) * 52); height: max(50px, calc(var(--u) * 58)); }
-  body[data-phase='ready'] :is(#home, #main) { display: none; }
+  body[data-phase='ready'] :is(#home, #main, #fast) { display: none; }
 }
 
 /* The Angel Mech: green northern lights over the ice. */
@@ -260,14 +269,14 @@ body[data-world='angel'] { --sky: linear-gradient(#060f30, #123a6e 48%, #3fa7a8 
 @media (orientation: portrait) and (max-width: 359px) { #chooser .top { top: calc(var(--edge-top) + 52px); } }
 
 /* On tablets held sideways the buttons sit lower, clear of the windmill. */
-@media (orientation: landscape) and (min-width: 600px) and (min-height: 600px) { #hits { right: calc(var(--edge-right) + var(--u) * 10); } #controls { top: 64%; } #hint { top: calc(64% - var(--round) - var(--u) * 42); } }
+@media (orientation: landscape) and (min-width: 600px) and (min-height: 600px) { #hits { right: calc(var(--edge-right) + var(--u) * 10); } body { --middle: 64%; } }
 
 @media (orientation: landscape) {
   body:is([data-look='night'], [data-hall]) #chooser::before { content: ''; }
   body:not([data-phase='ready']) #chooser::before { opacity: 0; }
 }
-/* In The Hoard the ship's beak points at the first button. */
-@media (orientation: landscape) and (min-width: 600px) and (min-height: 600px) { body[data-world='hoard'] #controls { top: 75%; } body[data-world='hoard'] #hint { top: calc(75% - var(--round) - var(--u) * 42); } }
+/* In The Hoard the ship lies at the right: the buttons sit as low as they can, so that its beak points between the first two. */
+@media (orientation: landscape) and (min-width: 600px) and (min-height: 600px) { body[data-world='hoard'] { --middle: 75%; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }

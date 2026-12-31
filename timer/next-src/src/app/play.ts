@@ -2,6 +2,7 @@
 // and the sound should show right now. Knows nothing about the page.
 import { Countdown } from '../core/clock.ts';
 import { clearSession, readSession, saveSession } from '../core/session.ts';
+import { BUILD_UP_MS } from '../core/schedule.ts';
 import { SETTLE_MS } from '../core/standstill.ts';
 import type { Store } from './storage.ts';
 
@@ -18,6 +19,8 @@ export interface PlayView {
   readonly settleMs: number;
   readonly stoodAtMs: number;
   readonly finaleMs: number;
+  /** How many times faster than a clock the timer runs. */
+  readonly rate: number;
 }
 export interface PlayOptions {
   readonly storage: Store;
@@ -31,6 +34,8 @@ const UNSETTLE = 0.5;                // after a pause the lead is given back at 
 const FINALE_MISSED_MS = 1_500;      // the first look at the finale came later than this: show it from the start
 const FINALE_SEEN_MS = 5_000;
 const FIRST_DURATION_MS = 300_000;
+/** What the fast-forward button goes through. */
+const RATES = [1, 2, 5, 10] as const;
 
 export class Play {
   readonly #storage: Store;
@@ -82,6 +87,15 @@ export class Play {
     this.save();
   }
 
+  /** Not before the start, and not in the last seconds. */
+  canHurry(): boolean { return (this.phase === 'working' || this.phase === 'paused') && this.#timer.remaining() > BUILD_UP_MS; }
+
+  /** The next speed; after the fastest comes the normal one. */
+  faster(): void { if (this.canHurry()) this.#runAt(RATES.find(r => r > this.#timer.rate) ?? 1); }
+
+  /** Only who looks at a timer hurries it. One that was put away must not ring early. */
+  unhurry(): void { if (this.canHurry() && this.#timer.rate > 1) this.#runAt(1); }
+
   again(): void { this.#renew(this.#timer.durationMs); this.start(); }
 
   home(): void { clearSession(this.#storage); this.#renew(this.#timer.durationMs); }
@@ -111,17 +125,20 @@ export class Play {
   view(): PlayView {
     const timer = this.#timer, finaleMs = Math.max(0, timer.sinceZero() - (this.#finaleFromMs ?? 0));
     return {
-      phase: this.phase, durationMs: timer.durationMs, remainingMs: timer.remaining(), elapsedMs: timer.elapsed(), progress: timer.progress(),
+      phase: this.phase, durationMs: timer.durationMs, remainingMs: timer.remaining(), elapsedMs: timer.elapsed(), progress: timer.progress(), rate: timer.rate,
       ambientMs: this.#ambientMs, settleMs: this.#settleMs, stoodAtMs: this.#stoodAtMs, finaleMs,
     };
   }
 
   /** Where the sound should be. It also runs when no pictures are drawn. */
-  moment(): { playing: boolean; ms: number } {
+  moment(): { playing: boolean; ms: number; rate: number } {
     this.#timer.poll();
-    const { phase, durationMs, elapsedMs, finaleMs } = this.view();
-    return { playing: phase === 'working' || (phase === 'finale' && !this.#hushed), ms: phase === 'finale' ? durationMs + finaleMs : elapsedMs };
+    const { phase, durationMs, elapsedMs, finaleMs, rate } = this.view();
+    return { playing: phase === 'working' || (phase === 'finale' && !this.#hushed), ms: phase === 'finale' ? durationMs + finaleMs : elapsedMs, rate };
   }
+
+  /** Saved at once: the stored timer goes on at normal speed, from here. */
+  #runAt(rate: number): void { this.#timer.rate = rate; this.save(); }
 
   #renew(durationMs: number): void {
     this.#timer = new Countdown(durationMs, { now: this.#now });

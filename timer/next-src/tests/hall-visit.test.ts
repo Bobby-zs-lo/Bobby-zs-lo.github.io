@@ -123,7 +123,7 @@ test('the sound follows the film and goes on in the hall', () => {
   visit.come(0);
   assert.equal(visit.sound().playing, false, 'nothing can be heard before the first touch');
   visit.knock(); wait(2_000);
-  assert.deepEqual(visit.sound(), { playing: true, ms: 2_000 });
+  assert.deepEqual(visit.sound(), { playing: true, ms: 2_000, rate: 1 });
   wait(FILM_MS);
   assert.equal(visit.sound().ms, FILM_MS + 2_000);
   visit.come(0); visit.skip(); wait(500);

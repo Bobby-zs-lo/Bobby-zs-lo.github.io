@@ -1,0 +1,1 @@
+import{Fi as e,Ki as t,mi as n}from"./index-DnnXmLpc.js";var r=new t,i=new t,a=new e,o=new n(0,0,0,`YXZ`);function s(e,t){return e.compose(r.set(...t.at),a.setFromEuler(o.set(t.pitch,t.yaw,t.roll)),i.setScalar(t.scale))}export{s as t};

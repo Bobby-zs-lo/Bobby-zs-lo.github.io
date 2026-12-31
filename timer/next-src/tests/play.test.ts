@@ -86,7 +86,7 @@ test('sound keeps the real time while nobody is looking', () => {
   const { play, clock, run } = setUp();
   play.choose(MINUTE); play.start(); run(1_000);
   clock.now += MINUTE + 9_000;
-  assert.deepEqual(play.moment(), { playing: true, ms: MINUTE + 10_000 });
+  assert.deepEqual(play.moment(), { playing: true, ms: MINUTE + 10_000, rate: 1 });
 });
 
 test('the stored timer is forgotten once the finale has been seen, not before', () => {
@@ -150,4 +150,38 @@ test('a timer comes back in the world in which it was started', () => {
   assert.equal(back.worldId, 'hoard');
   assert.equal(back.phase, 'working');
   assert.equal(new Play(options).phase, 'ready', 'a world that no longer exists is not opened');
+});
+
+// ── fast forward ────────────────────────────────────────────────────────────
+test('the button goes through the speeds and back to normal', () => {
+  const { play, run } = setUp();
+  play.choose(5 * MINUTE); play.faster();
+  assert.equal(play.view().rate, 1, 'nothing to hurry before the start');
+  play.start();
+  assert.deepEqual([1, 2, 3, 4].map(() => { play.faster(); return play.view().rate; }), [2, 5, 10, 1]);
+  play.faster(); assert.equal(run(10_000).elapsedMs, 20_000);
+});
+
+test('picture and sound run at the same speed; what moves by itself keeps its pace', () => {
+  const { play, run } = setUp();
+  play.choose(5 * MINUTE); play.start(); play.faster(); play.faster();
+  const before = play.view().ambientMs, view = run(4_000);
+  assert.equal(view.elapsedMs, 20_000); assert.equal(view.ambientMs - before, 4_000);
+  assert.deepEqual(play.moment(), { playing: true, ms: 20_000, rate: 5 });
+});
+
+test('the finale and the next timer have the normal speed again', () => {
+  const { play, run } = setUp();
+  play.choose(MINUTE); play.start(); play.faster(); play.faster(); play.faster();
+  assert.equal(run(5_000).rate, 1); assert.equal(play.canHurry(), false);
+  const view = run(12_000); assert.equal(view.phase, 'finale'); assert.equal(view.finaleMs, 2_000);
+  play.again(); assert.equal(play.view().rate, 1); assert.equal(play.canHurry(), true); assert.equal(run(3_000).elapsedMs, 3_000);
+});
+
+test('a phone that is put away goes on at normal speed, and so does the stored timer', () => {
+  const { play, clock, storage, run } = setUp();
+  play.choose(5 * MINUTE); play.start(); play.faster(); play.faster(); play.faster(); run(10_000);
+  play.unhurry(); assert.equal(play.view().rate, 1);
+  clock.now += 30_000; assert.equal(play.view().remainingMs, 170_000);
+  assert.equal(new Play({ storage, worldId: 'castle', now: () => clock.now }).view().remainingMs, 170_000);
 });

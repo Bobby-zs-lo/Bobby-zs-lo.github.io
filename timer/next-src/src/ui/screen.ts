@@ -15,11 +15,16 @@ export interface Face {
   /** Full seconds since the start, and how many there are: every one of them is a blow. */
   readonly second: number;
   readonly seconds: number;
+  /** How many times faster than a clock the timer runs. */
+  readonly rate: number;
+  readonly canHurry: boolean;
 }
 export interface Actions {
   start(): void;
   /** Pause, continue or again, whichever fits now. */
   main(): void;
+  /** The next speed. */
+  fast(): void;
   home(): void;
   sound(): void;
   step(by: number): void;
@@ -72,6 +77,7 @@ function connect(actions: Actions, phase: () => Phase): void {
   onRepeat(byId('more'), () => actions.step(1));
   byId('windows').addEventListener('click', () => actions.hall());
   byId('main').addEventListener('click', () => actions.main());
+  byId('fast').addEventListener('click', () => actions.fast());
   byId('sound').addEventListener('click', () => actions.sound());
   onHold(byId('home'), () => phase() === 'working' || phase() === 'paused', () => actions.home(), () => {
     hint.classList.add('shown');
@@ -82,7 +88,7 @@ function connect(actions: Actions, phase: () => Phase): void {
 
 export function createScreen(first: Texts, actions: Actions) {
   const time = byId('time'), chapter = byId('chapter'), lamps = byId('lamps'), news = byId('news');
-  const home = byId('home'), main = byId('main'), sound = byId('sound'), minutes = byId<HTMLOutputElement>('minutes'), unit = byId('unit'), picks = byId('picks');
+  const home = byId('home'), main = byId('main'), sound = byId('sound'), fast = byId<HTMLButtonElement>('fast'), minutes = byId<HTMLOutputElement>('minutes'), unit = byId('unit'), picks = byId('picks');
   const world = byId('world'), windows = byId('windows'), browser = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
   const foe = createFoe();
   let phase: Phase = 'ready', texts = first, veils = 0;
@@ -113,8 +119,20 @@ export function createScreen(first: Texts, actions: Actions) {
     void chapter.offsetWidth;                       // starts the animation again
     chapter.classList.add('new');
   });
-  const tellPart = whenChanged<number>(at => { if (phase === 'working') news.textContent = texts.chapters[at]?.name ?? ''; });
+  /** Not in fast forward: names that follow each other this quickly cannot be read out. */
+  const tellPart = whenChanged<number>(at => { if (phase === 'working' && !fast.hasAttribute('data-on')) news.textContent = texts.chapters[at]?.name ?? ''; });
   const showSoon = whenChanged<boolean>(soon => { document.body.toggleAttribute('data-soon', soon); });
+
+  const showRate = whenChanged<number>((rate, before) => {
+    byId('rate').textContent = rate > 1 ? `×${rate}` : '';
+    fast.toggleAttribute('data-on', rate > 1);
+    fast.setAttribute('aria-label', rate > 1 ? `Fast forward, now ${rate} times as fast` : 'Fast forward');
+    if (before !== undefined && phase !== 'ready') news.textContent = rate > 1 ? `${rate} times as fast` : 'Normal speed';
+  });
+  const allowFast = whenChanged<boolean>(can => {
+    if (!can && document.activeElement === fast) main.focus({ preventScroll: true });       // a button that is switched off loses the focus
+    fast.disabled = !can;
+  });
 
   /** What the browser shows around the page. */
   function nameTab(title: string, color: string): void { document.title = title; if (browser) browser.content = color; }
@@ -143,6 +161,8 @@ export function createScreen(first: Texts, actions: Actions) {
       foe.show(face.second, face.seconds, over);
       tellPart(face.chapter);
       showSoon(face.soon);
+      showRate(face.rate);
+      allowFast(face.canHurry);
     },
     showMinutes(value: number): void {
       minutes.value = String(value);

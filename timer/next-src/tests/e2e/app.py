@@ -1,6 +1,6 @@
 """Uses the built app like a person would, and checks what happens.
 
-usage: python tests/e2e/app.py http://localhost:4173/ [part ...] [--world=hoard] [--sizes=phone-up,laptop]     parts: hall formats flow resume offline touch sound fallback worlds
+usage: python tests/e2e/app.py http://localhost:4173/ [part ...] [--world=hoard] [--sizes=phone-up,laptop]     parts: hall formats flow fast resume offline touch sound fallback worlds
 """
 import io
 import json
@@ -116,7 +116,10 @@ def formats(b: Browser, url: str) -> None:
             page.clock.run_for(700); page.wait_for_timeout(400); layout(page, f'{name} choosing', size)
             page.click('#picks button:nth-child(6)'); page.click('#start'); page.clock.run_for(700); page.wait_for_timeout(700)
             check(f'{name}: an hour is written 60:00', page.evaluate(CLOCK) in ('60:00', '59:59'), page.evaluate(CLOCK))
-            layout(page, f'{name} running', size)
+            layout(page, f'{name} running', size, 6); beside_home(page, name)
+            for _ in range(3):
+                page.click('#fast')
+            page.clock.run_for(100); layout(page, f'{name} ten times as fast', size, 6)
             pass_time(page, 3_603_000); page.wait_for_timeout(700); layout(page, f'{name} finale', size)
             check(f'{name}: no errors', not errors, errors)
     with opened(b, url) as (page, _):
@@ -159,6 +162,49 @@ def flow(b: Browser, url: str) -> None:
         check('the keyboard can start', page.evaluate(PHASE) == 'working' and page.evaluate('document.activeElement.id') == 'main', page.evaluate('document.activeElement.id'))
         page.keyboard.press('Space'); page.clock.run_for(300)
         check('and pause', page.evaluate(PHASE) == 'paused')
+
+
+def beside_home(page: Page, name: str) -> None:
+    """The hint belongs to the first button: above it upright, to its left sideways."""
+    home, hint = (page.locator(f'#{i}').bounding_box() for i in ('home', 'hint'))
+    upright = page.evaluate('innerHeight > innerWidth')
+    fine = hint['y'] + hint['height'] <= home['y'] if upright else hint['x'] + hint['width'] <= home['x'] and abs(hint['y'] + hint['height'] / 2 - home['y'] - home['height'] / 2) < 4
+    check(f'{name}: the hint stands beside the home button', fine, (home, hint))
+
+
+def fast(b: Browser, url: str) -> None:
+    label, left = "document.getElementById('rate').textContent", lambda: seconds(page.evaluate(CLOCK))
+    with opened(b, url) as (page, _):
+        check('no fast forward before the start', not page.is_visible('#fast'))
+        page.click('#start'); page.clock.run_for(200); shown = [page.evaluate(label)]
+        for _ in range(4):
+            page.click('#fast'); page.clock.run_for(50); shown.append(page.evaluate(label))
+        check('the button goes through 2, 5 and 10 times and back', shown == ['', '×2', '×5', '×10', ''], shown)
+        page.click('#fast'); page.clock.run_for(100); before = left(); page.clock.run_for(5_000)
+        check('twice as fast: five seconds take ten off', 9 <= before - left() <= 11, (before, left()))
+        check('screen readers hear it', page.text_content('#news') == '2 times as fast' and 'now 2 times' in (page.get_attribute('#fast', 'aria-label') or ''), page.text_content('#news'))
+        page.click('#main'); page.clock.run_for(100); held = left(); page.clock.run_for(3_000)
+        check('a pause holds the clock and keeps the speed', left() == held and page.evaluate(label) == '×2')
+        page.click('#main'); page.click('#fast'); page.click('#fast'); page.clock.run_for(100); before = left(); page.clock.run_for(3_000)
+        check('ten times as fast', 28 <= before - left() <= 32, (before, left()))
+        page.evaluate(HIDE, True); page.clock.run_for(100); before = left(); page.clock.fast_forward(20_000); page.evaluate(HIDE, False); page.clock.run_for(100)
+        check('a page that is put away goes on at normal speed', 19 <= before - left() <= 21 and page.evaluate(label) == '', (before, left()))
+        for _ in range(3):
+            page.click('#fast')
+        page.focus('#fast'); pass_time(page, (left() - 10) * 100 + 500); at = left()
+        check('the last ten seconds run at normal speed', 8 <= at <= 10 and page.evaluate(label) == '' and page.is_disabled('#fast'), (at, page.evaluate(label)))
+        check('and the pause button gets the focus', page.evaluate('document.activeElement.id') == 'main', page.evaluate('document.activeElement.id'))
+        page.clock.run_for(3_000); check('one second at a time', at - left() == 3, (at, left()))
+        pass_time(page, 8_000); check('in the finale there is nothing to hurry', page.evaluate(PHASE) == 'finale' and not page.is_visible('#fast'))
+        page.click('#main'); page.clock.run_for(1_000); before = left(); page.clock.run_for(3_000)
+        check('the next timer has the normal speed', before - left() == 3 and page.is_enabled('#fast') and page.evaluate(label) == '', (before, left()))
+    context = b.new_context(viewport={'width': 390, 'height': 844}); context.add_init_script(SPY); remember_world(context); page = context.new_page(); _, broken = listen(page)
+    page.goto(url); page.wait_for_selector(LOADED, timeout=30_000); through_the_hall(page); page.click('#start'); page.wait_for_timeout(2_000)
+    for _ in range(3):
+        page.click('#fast')
+    page.wait_for_timeout(600); first = page.evaluate('notes'); page.wait_for_timeout(4_000); more = page.evaluate('notes') - first
+    check('the music goes on, and does not become a mush', 5 < more < 400 and not broken, (more, broken))
+    context.close()
 
 
 KEY = 'pt.next.session'
@@ -399,7 +445,7 @@ def difference(a: Image.Image, b: Image.Image) -> float:
     return round(sum(ImageStat.Stat(ImageChops.difference(a, b)).mean) / 3, 2)
 
 
-PARTS: dict[str, Callable[[Browser, str], None]] = {'hall': hall, 'formats': formats, 'flow': flow, 'resume': resume, 'offline': offline, 'touch': touch, 'sound': sound, 'fallback': fallback, 'worlds': worlds}
+PARTS: dict[str, Callable[[Browser, str], None]] = {'hall': hall, 'formats': formats, 'flow': flow, 'fast': fast, 'resume': resume, 'offline': offline, 'touch': touch, 'sound': sound, 'fallback': fallback, 'worlds': worlds}
 
 
 def main() -> int:

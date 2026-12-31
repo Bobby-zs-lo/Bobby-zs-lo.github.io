@@ -1,5 +1,6 @@
 // Puts the parts together: the timer, the picture, the sound and the buttons.
-import { createPlayer, type Moment } from './audio/player.ts';
+import { createPlayer } from './audio/player.ts';
+import type { Moment } from './audio/sequence.ts';
 import { Play } from './app/play.ts';
 import { createReadout } from './app/readout.ts';
 import { readSettings, saveSettings, stepMinutes, type Settings } from './app/settings.ts';
@@ -34,8 +35,8 @@ let stage: Stage | null = null, theatre: Theatre | null = null;
 /** A timer is heard in a hidden tab too, for its alarm. The hall is only heard by those who see it. */
 function heard(): Moment {
   if (visit.where === 'away') return play.moment();
-  const { playing, ms } = visit.sound();
-  return { playing: playing && !document.hidden, ms };
+  const hallNow = visit.sound();
+  return { ...hallNow, playing: hallNow.playing && !document.hidden };
 }
 const sound = createPlayer(heard, () => document.hidden);
 const awake = createWakeLock(browserScreen);
@@ -101,6 +102,7 @@ const screen = createScreen(world, {
     else if (phase === 'finale') screen.veil(() => { play.again(); return showScene(); });
     sound.tap();
   },
+  fast() { play.faster(); sound.tap(); },
   home() { screen.veil(() => { play.home(); play.choose(settings.minutes * MINUTE_MS); return showScene(); }); sound.tap(); },
   sound() { remember({ muted: !settings.muted }); sound.setMuted(settings.muted); screen.showSound(settings.muted); },
   step(by) { choose(stepMinutes(settings.minutes, by)); },
@@ -121,7 +123,7 @@ function draw(now: number): void {
   play.frame(frameMs);
   showHall(now);
   const view = play.view();
-  screen.show({ phase: view.phase, clock: clockText(view.remainingMs), chapter: schedule.chapterAt(view.progress), soon: view.phase === 'working' && schedule.isBuildUp(view.elapsedMs), second: Math.floor(view.elapsedMs / SECOND_MS), seconds: view.durationMs / SECOND_MS });
+  screen.show({ phase: view.phase, clock: clockText(view.remainingMs), chapter: schedule.chapterAt(view.progress), soon: view.phase === 'working' && schedule.isBuildUp(view.elapsedMs), second: Math.floor(view.elapsedMs / SECOND_MS), seconds: view.durationMs / SECOND_MS, rate: view.rate, canHurry: play.canHurry() });
   awake.want(view.phase === 'working' || (view.phase === 'finale' && view.finaleMs < AWAKE_AFTER_MS));
   if (!stage) return;
   stage.render({ ...view, calm: still.matches });
@@ -172,7 +174,7 @@ for (const press of ['pointerdown', 'keydown'] as const) addEventListener(press,
 // Phones count a touch only when the finger lifts, so listen to both ends.
 for (const press of ['pointerdown', 'pointerup', 'click', 'keydown'] as const) addEventListener(press, () => sound.unlock(), { capture: true });
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { play.save(); return; }
+  if (document.hidden) { play.unhurry(); play.save(); return; }
   sound.resume();
   awake.look();
 });

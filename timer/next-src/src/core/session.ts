@@ -1,8 +1,8 @@
 // Remembers the timer so that closing the app never loses it. Storage and the
 // current time are passed in, so the tests need no browser.
 // Save at start, pause and continue, and when the app goes to the background.
-// A running timer is worked out from when it was saved, so the record does not
-// go stale. Only a device clock set back while the app is closed can give time
+// A running timer is worked out from when it was saved, at normal speed, so the
+// record does not go stale; after fast forward a crash gives back some time. Only a device clock set back while the app is closed can give time
 // back, and never more than was left at the last save.
 // Clear it once the finale has been shown; until then a missed finale plays on return.
 

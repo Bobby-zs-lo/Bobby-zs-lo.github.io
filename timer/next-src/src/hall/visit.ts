@@ -1,6 +1,6 @@
 // Somebody visits the hall: before the doors, in the film, in front of a window, on the way in.
 // Knows the time and where one looks, nothing about the page and nothing about the picture.
-import type { Moment } from '../audio/player.ts';
+import type { Moment } from '../audio/sequence.ts';
 import { FILM_MS } from './film.ts';
 import { worldIn } from './place.ts';
 
@@ -90,7 +90,7 @@ export class Visit {
     const where = this.#poll(), sinceMs = this.#now() - this.#sinceMs;
     return { where, sinceMs, waitedMs: where === 'door' ? sinceMs : this.#waitedMs, filmMs: where === 'door' ? 0 : where === 'film' ? sinceMs : FILM_MS, ...this.#place(), first: this.#first, enterMs: where === 'entering' ? sinceMs : 0 };
   }
-  sound(): Moment { const where = this.#poll(); return { playing: where !== 'away' && where !== 'door', ms: this.#now() - this.#soundFromMs }; }
+  sound(): Moment { const where = this.#poll(); return { playing: where !== 'away' && where !== 'door', ms: this.#now() - this.#soundFromMs, rate: 1 }; }
 
   #go(where: Where): void { this.#where = where; this.#sinceMs = this.#now(); }
   #poll(): Where {

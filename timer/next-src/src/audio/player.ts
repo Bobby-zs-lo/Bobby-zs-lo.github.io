@@ -1,16 +1,11 @@
 // Plays the score in step with the timer. It looks a little ahead and hands
 // the notes to the sound card, which plays them exactly on time.
 import type { Note, Score } from './score.ts';
+import { AHEAD_HIDDEN_MS, AHEAD_MS, createSequencer, EVERY_MS, type Moment } from './sequence.ts';
 import { createStudio, MASTER, playNote, type Studio } from './voices.ts';
 
-const AHEAD_MS = 350, AHEAD_HIDDEN_MS = 1_600;      // a hidden page is only woken once per second
-const EVERY_MS = 90;
-const JUMP_MS = 500;                                // further away than this: the timer was moved, start afresh
 const FADE_S = 0.12;
 const TAP: Note = { at: 0, voice: 'block', part: 'block', pitch: 84, ms: 90, gain: 0.3 };
-
-/** `ms` counts from the start of the timer and goes on after zero. */
-export interface Moment { readonly playing: boolean; readonly ms: number }
 
 export interface SoundPlayer {
   /** Must be called from a tap or key press: browsers do not allow sound before that. */
@@ -60,25 +55,18 @@ function wakeUp(context: AudioContext): void {
 export function createPlayer(moment: () => Moment, isHidden: () => boolean): SoundPlayer {
   let context: AudioContext | null = null, studio: (Studio & { master: GainNode }) | null = null;
   let bus: Bus | null = null;
-  let score: Score | null = null, muted = false, playing = false, done = 0;
+  const sequencer = createSequencer();
+  let muted = false;
 
   function silence(): void { bus?.close(); bus = null; }
 
   function step(): void {
     if (!context || !studio || context.state !== 'running') return;
-    const now = moment();
-    const jumped = now.ms > done + JUMP_MS || now.ms < done - AHEAD_HIDDEN_MS - JUMP_MS;
-    if (now.playing !== playing || (playing && jumped)) {
-      silence();
-      playing = now.playing;
-      done = now.ms;
-    }
-    if (!playing || !score) return;
+    const { cut, due } = sequencer.next(moment(), context.currentTime * 1000, isHidden() ? AHEAD_HIDDEN_MS : AHEAD_MS);
+    if (cut) silence();
+    if (!due.length) return;
     bus ??= openBus(context, studio);
-    const until = now.ms + (isHidden() ? AHEAD_HIDDEN_MS : AHEAD_MS);
-    if (until <= done) return;
-    for (const note of score.between(done, until)) playNote(studio, bus, note, context.currentTime + Math.max(0, note.at - now.ms) / 1000);
-    done = until;
+    for (const { note, inMs } of due) playNote(studio, bus, note, context.currentTime + Math.max(0, inMs) / 1000);
   }
 
   function cue(notes: readonly Note[]): void {
@@ -99,7 +87,7 @@ export function createPlayer(moment: () => Moment, isHidden: () => boolean): Sou
     },
     audible: () => context?.state === 'running' && !muted,
     resume() { if (context) wakeUp(context); },
-    setScore(next) { score = next; silence(); playing = false; },
+    setScore(score) { sequencer.setScore(score); silence(); },
     setMuted(next) {
       muted = next;
       if (context && studio) studio.master.gain.setTargetAtTime(next ? 0 : MASTER, context.currentTime, 0.03);

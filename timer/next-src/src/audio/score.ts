@@ -32,7 +32,11 @@ export interface Note {
   readonly ms: number;
   readonly gain: number;
 }
-export interface Score { between(fromMs: number, toMs: number): Note[] }
+export interface Score {
+  between(fromMs: number, toMs: number): Note[];
+  /** One bar of the band alone, without the sounds that belong to the picture. Fast forward needs it, which the hall does not have. */
+  bar?(bar: number): Note[];
+}
 
 export interface Music {
   readonly durationMs: number;
@@ -96,15 +100,17 @@ export function compose(music: Music): Score {
     }
     return notes;
   }
+  function barOf(bar: number): Note[] {
+    return band.slice(0, chapterOf(bar * BAR_MS) + 1).flatMap(([part, play]) => play(bar).filter(n => n.at < calmUntil).map((n): Note => ({ ...n, part, gain: n.gain * MUSIC * level })));
+  }
   function playing(from: number, to: number): Note[] {
     const notes: Note[] = [];
-    for (let bar = Math.max(0, Math.floor(from / BAR_MS)); bar * BAR_MS < Math.min(to, calmUntil); bar++) {
-      for (const [part, play] of band.slice(0, chapterOf(bar * BAR_MS) + 1)) for (const n of play(bar)) if (n.at < calmUntil) notes.push({ ...n, part, gain: n.gain * MUSIC * level });
-    }
+    for (let bar = Math.max(0, Math.floor(from / BAR_MS)); bar * BAR_MS < Math.min(to, calmUntil); bar++) notes.push(...barOf(bar));
     return notes.filter(n => n.at >= from && n.at < to);
   }
 
   return {
+    bar: barOf,
     between(from, to) {
       const after = to > durationMs ? finaleBetween(finale, from - durationMs, to - durationMs).map(n => ({ ...n, at: n.at + durationMs })) : [];
       return [...playing(from, to), ...stretch(single, from, to), ...seconds(from, to), ...after];

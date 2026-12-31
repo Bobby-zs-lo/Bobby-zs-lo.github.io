@@ -13,14 +13,15 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon-192.png">
   <link rel="apple-touch-icon" href="./icon-180.png">
-  <script type="module" crossorigin src="./assets/index-CYHq_EMe.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-BI0f4Jnr.css">
+  <script type="module" crossorigin src="./assets/index-DnnXmLpc.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BQDYKsVf.css">
 </head>
 <body data-phase="ready" data-hall="door" data-loading>
   <svg hidden aria-hidden="true">
     <symbol id="i-home" viewBox="0 0 24 24"><path d="M12 2.6 1.9 12.2c-.6.6-.2 1.6.7 1.6h1.6v6.4c0 .9.7 1.6 1.6 1.6h12.4c.9 0 1.6-.7 1.6-1.6v-6.4h1.6c.9 0 1.3-1 .7-1.6z"/></symbol>
     <symbol id="i-pause" viewBox="0 0 24 24"><rect x="4.6" y="3" width="5.4" height="18" rx="1.8"/><rect x="14" y="3" width="5.4" height="18" rx="1.8"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4.3v15.4c0 1.3 1.4 2.1 2.5 1.4l12.1-7.7c1-.6 1-2.1 0-2.8L8.5 2.9C7.4 2.2 6 3 6 4.300z"/></symbol>
+    <symbol id="i-fast" viewBox="0 0 24 24"><path d="M1.600 5.500v13c0 1.200 1.300 1.900 2.300 1.200l7.700-5.300v4.100c0 1.200 1.300 1.900 2.300 1.200l8.900-6.400c.9-.6.9-2 0-2.600l-8.900-6.400c-1-.7-2.300 0-2.300 1.200v4.100L3.900 4.300c-1-.7-2.300 0-2.300 1.200z"/></symbol>
     <symbol id="i-again" viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 1 1-3.2-6.65" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><path d="M21.8 1.700v6.500c0 .6-.5 1.1-1.1 1.100h-6.400c-1 0-1.5-1.2-.8-1.900l6.4-6.400c.7-.7 1.9-.2 1.9.7z"/></symbol>
     <symbol id="i-sound" viewBox="0 0 24 24"><path d="M2 9.200v5.600c0 .7.5 1.2 1.2 1.200h3.200l5 4.500c.8.7 2 .1 2-.9V4.400c0-1-1.2-1.6-2-.9l-5 4.500H3.200C2.5 8 2 8.5 2 9.200z"/><path d="M16.3 8.800a4.5 4.5 0 0 1 0 6.400M18.9 5.900a8.6 8.6 0 0 1 0 12.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
     <symbol id="i-quiet" viewBox="0 0 24 24"><path d="M2 9.200v5.600c0 .7.5 1.2 1.2 1.200h3.200l5 4.500c.8.7 2 .1 2-.9V4.400c0-1-1.2-1.6-2-.9l-5 4.500H3.200C2.5 8 2 8.5 2 9.200z"/><path d="m17 9.2 5.4 5.600m0-5.600L17 14.8" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></symbol>
@@ -48,6 +49,7 @@
     <div id="controls" role="group" aria-label="Timer buttons">
       <button id="home" class="round" type="button"><svg><use href="#i-home"/></svg><svg class="ring" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27.5"/></svg></button>
       <button id="main" class="round" type="button"><svg><use href="#i-pause"/></svg></button>
+      <button id="fast" class="round" type="button" disabled><svg><use href="#i-fast"/></svg><span id="rate" aria-hidden="true"></span></button>
       <button id="sound" class="round" type="button"><svg><use href="#i-sound"/></svg></button>
     </div>
     <p id="hint" aria-hidden="true">Hold to leave</p>

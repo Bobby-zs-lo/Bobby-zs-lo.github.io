@@ -127,3 +127,47 @@ test('the clock face rounds up, so 0:00 only shows when time is up', () => {
   assert.equal(clockText(0), '0:00');
   assert.equal(clockText(3_600_000), '60:00');
 });
+
+// ── fast forward ────────────────────────────────────────────────────────────
+const MINUTE = 60_000, LAST = 10_000;
+
+test('it can run faster, and a change of speed never makes it jump', () => {
+  const clock = handClock(), timer = new Countdown(5 * MINUTE, { now: clock.now });
+  timer.start(); clock.pass(10_000);
+  timer.rate = 5; assert.equal(timer.remaining(), 290_000);
+  clock.pass(10_000); assert.equal(timer.remaining(), 240_000);
+  timer.rate = 10; assert.equal(timer.remaining(), 240_000);
+  clock.pass(3_000); assert.equal(timer.remaining(), 210_000);
+  timer.rate = 1; clock.pass(10_000); assert.equal(timer.remaining(), 200_000);
+});
+
+test('the last ten seconds always take ten seconds, also when nobody looked for a while', () => {
+  const clock = handClock(), timer = new Countdown(MINUTE, { now: clock.now });
+  timer.start(); timer.rate = 10;
+  clock.pass(4_900); assert.equal(timer.rate, 10);
+  clock.pass(3_100);                            // 5 s for the first fifty, then 3 s
+  assert.equal(timer.remaining(), LAST - 3_000); assert.equal(timer.rate, 1);
+  timer.rate = 10; assert.equal(timer.rate, 1); assert.equal(timer.remaining(), LAST - 3_000);
+  clock.pass(9_000); timer.poll();
+  assert.equal(timer.state, 'done'); assert.equal(timer.sinceZero(), 2_000, 'the finale runs at its own pace');
+});
+
+test('a pause keeps the speed, and holds the time as before', () => {
+  const clock = handClock(), timer = new Countdown(5 * MINUTE, { now: clock.now });
+  timer.start(); timer.rate = 2; clock.pass(10_000); timer.pause();
+  clock.pass(60_000); assert.equal(timer.remaining(), 280_000);
+  timer.rate = 5; assert.equal(timer.remaining(), 280_000);
+  timer.start(); clock.pass(10_000); assert.equal(timer.remaining(), 230_000);
+});
+
+test('a device clock that is set back does not disturb a fast timer', () => {
+  const clock = handClock(), timer = new Countdown(5 * MINUTE, { now: clock.now });
+  timer.start(); timer.rate = 10; clock.pass(5_000); assert.equal(timer.remaining(), 250_000);
+  clock.pass(-3_600_000); assert.equal(timer.remaining(), 250_000);
+  clock.pass(1_000); assert.equal(timer.remaining(), 240_000);
+});
+
+test('a speed that makes no sense is refused', () => {
+  const timer = new Countdown(MINUTE);
+  for (const bad of [0, 0.5, -2, Number.NaN, Infinity]) assert.throws(() => { timer.rate = bad; }, RangeError, String(bad));
+});

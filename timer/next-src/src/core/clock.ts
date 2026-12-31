@@ -1,6 +1,8 @@
 // The countdown. It stores when it will reach zero, so a locked screen or a
 // slow phone never makes it wrong. The current time is passed in for tests.
+// It can run faster, but never through its last seconds: those are the best part.
 import { requireDuration } from './duration.ts';
+import { BUILD_UP_MS } from './schedule.ts';
 
 export type CountdownState = 'idle' | 'running' | 'paused' | 'done';
 
@@ -17,6 +19,7 @@ export class Countdown {
   /** Time left when the clock last stood still. */
   #heldMs: number;
   #zeroAt = 0;
+  #rate = 1;
   /** The last time read from the clock, to notice when somebody sets the device clock back. */
   #seenAt = 0;
 
@@ -31,7 +34,7 @@ export class Countdown {
   start(): void {
     if (this.state !== 'idle' && this.state !== 'paused') return;
     this.#seenAt = this.#now();
-    this.#zeroAt = this.#seenAt + this.#heldMs;
+    this.#zeroAt = this.#seenAt + this.#takes(this.#heldMs);
     this.state = 'running';
   }
 
@@ -51,8 +54,21 @@ export class Countdown {
     if (this.state === 'done') return 0;
     if (this.state !== 'running') return this.#heldMs;
     const now = this.#readClock();   // first, because it may move the zero point
-    return Math.max(0, this.#zeroAt - now);
+    return Math.max(0, this.#leftAfter(this.#zeroAt - now));
   }
+
+  /** How many times faster than a clock it runs right now. */
+  get rate(): number { return this.remaining() > BUILD_UP_MS ? this.#rate : 1; }
+  set rate(rate: number) {
+    if (!(rate >= 1 && rate < Infinity)) throw new RangeError(`A timer cannot run ${rate} times as fast`);
+    const left = this.remaining();
+    this.#rate = rate;
+    if (this.state === 'running') this.#zeroAt = this.#seenAt + this.#takes(left);
+  }
+
+  /** How long it takes until zero when so much is left on the timer, and the other way round. */
+  #takes(leftMs: number): number { return leftMs > BUILD_UP_MS ? BUILD_UP_MS + (leftMs - BUILD_UP_MS) / this.#rate : leftMs; }
+  #leftAfter(realMs: number): number { return realMs > BUILD_UP_MS ? BUILD_UP_MS + (realMs - BUILD_UP_MS) * this.#rate : realMs; }
 
   elapsed(): number {
     return this.durationMs - this.remaining();

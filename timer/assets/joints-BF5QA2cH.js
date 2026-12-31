@@ -1,1 +1,0 @@
-import{Ki as e}from"./index-CYHq_EMe.js";var t=new e,n=new e,r=new e;function i(e,i,a,{at:o,fits:s,sign:c=1}){t.subVectors(a,i);let l=Math.max(t.length(),1e-6);return t.multiplyScalar(c/l),n.set(1,0,0).addScaledVector(t,-t.x).normalize(),r.crossVectors(n,t),s&&t.multiplyScalar(l/s),e.makeBasis(n,t,r).setPosition(o)}export{i as t};
