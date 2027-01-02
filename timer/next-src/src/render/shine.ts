@@ -32,6 +32,8 @@ export interface Dress {
   readonly bend?: string;
   /** Comes last and may add to `totalEmissiveRadiance`. */
   readonly last?: string;
+  /** For shapes that dissolve: what of them throws no shadow. `cut` may say `discard`. */
+  readonly holes?: { readonly top: string; readonly cut: string };
 }
 
 const FRAGMENT_TOP = /* glsl */`
@@ -108,7 +110,7 @@ export function createSurface<S extends Uniforms>({ world, lamps, vertexTop = ''
     fragment: { common: `${FRAGMENT_TOP}${fragmentTop}${dress.fragmentTop ?? ''}`, color_fragment: FINISH + (dress.color ?? '') + color, normal_fragment_maps: dress.bend, lights_lambert_pars_fragment: SHINE, emissivemap_fragment: MIRROR + (dress.last ?? ''), envmap_fragment: last },
   });
   const dark = (shared: S, dress: Dress): Pieces => ({
-    uniforms: { ...shared, ...dress.uniforms }, fragment: {},
+    uniforms: { ...shared, ...dress.uniforms }, fragment: { common: dress.holes?.top, alphatest_fragment: dress.holes?.cut },
     vertex: { common: top.replace('varying vec3 vLampLight;', '') + (dress.vertexTop ?? ''), begin_vertex: dress.shape?.replaceAll('objectNormal', 'normal') },
   });
   return {

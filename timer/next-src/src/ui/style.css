@@ -264,6 +264,8 @@ body[data-world='larder'] {
 
 /* The Angel Mech: green northern lights over the ice. */
 body[data-world='angel'] { --sky: linear-gradient(#060f30, #123a6e 48%, #3fa7a8 66%, #0b2a4a 68%, #041a30); }
+/* The Hour Rider: the violet evening of the last city. */
+body[data-world='rider'] { --sky: linear-gradient(#150d45, #4a2390 34%, #c04fc0 52%, #2a1a66 56%, #140c38); }
 
 /* On the smallest phones the plus button would touch the sound button. */
 @media (orientation: portrait) and (max-width: 359px) { #chooser .top { top: calc(var(--edge-top) + 52px); } }

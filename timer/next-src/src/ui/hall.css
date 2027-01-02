@@ -57,11 +57,11 @@ body[data-hall='hall'] #hall::before { opacity: 1; }
 @keyframes unveil { from { opacity: 0; transform: translateY(calc(var(--u) * 7)); } }
 
 /* ── the small windows ─────────────────────────────────────────────────── */
-#row { position: absolute; display: flex; --small: min(calc(var(--u) * 41), 11.4vw); }
+#row { position: absolute; display: flex; --small: min(calc(var(--u) * 41), 10.1vw); }
 #row button { display: grid; place-items: end center; width: max(36px, calc(var(--small) + min(calc(var(--u) * 5), 1vw))); height: max(72px, calc(var(--small) * 2.35)); padding: 0; background: none; }
 #row i {
   width: calc(var(--small) * .84); aspect-ratio: 96 / 206; opacity: .62; transform-origin: bottom;
-  background: url('/hall-windows.webp') calc(var(--at) * 100%) 0 / 800% 100%; filter: drop-shadow(0 calc(var(--u) * 2) calc(var(--u) * 4) rgb(6 4 28 / .8));
+  background: url('/hall-windows.webp') calc(var(--at) * 100%) 0 / calc(var(--count) * 100%) 100%; filter: drop-shadow(0 calc(var(--u) * 2) calc(var(--u) * 4) rgb(6 4 28 / .8));
   transition: transform .35s var(--spring), opacity .35s;
 }
 #row button[aria-current] i { opacity: 1; transform: scale(1.19); filter: drop-shadow(0 0 calc(var(--u) * 7) rgb(255 200 104 / .85)); }
@@ -79,11 +79,13 @@ body[data-hall='hall'] #hall::before { opacity: 1; }
   #knock { padding-bottom: calc(var(--edge-bottom) - var(--u) * 6); }
   #plate { left: calc(var(--edge-left) + var(--u) * 8); bottom: calc(var(--edge-bottom) + var(--u) * 2); }
   #window-name { font-size: calc(var(--u) * 34); }
-  #row { right: calc(var(--edge-right) - var(--u) * 2); bottom: calc(var(--edge-bottom) - var(--u) * 4); --small: calc(var(--u) * 34); }
+  #row { right: calc(var(--edge-right) - var(--u) * 2); bottom: calc(var(--edge-bottom) - var(--u) * 4); --small: calc(var(--u) * 30); }
   body[data-hall] #controls { top: var(--edge-top); right: var(--edge-right); translate: none; --round: 48px; }
 }
+/* A small phone held sideways: the longest name still ends before the first small window. */
+@media (orientation: landscape) and (max-width: 640px) { #window-name { font-size: calc(var(--u) * 25); } #window-line { font-size: calc(var(--u) * 15); } }
 @media (min-width: 600px) and (min-height: 600px) and (orientation: portrait) { #row { --small: calc(var(--u) * 46); } }
-@media (min-width: 600px) and (min-height: 600px) and (orientation: landscape) { #row { --small: calc(var(--u) * 38); } }
+@media (min-width: 600px) and (min-height: 600px) and (orientation: landscape) { #row { --small: calc(var(--u) * 33); } }
 
 /* The hall may be missing: then the page is the whole menu, and says why at the top. */
 body[data-hall] #trouble { inset: calc(var(--edge-top) + var(--u) * 76) 0 auto; }

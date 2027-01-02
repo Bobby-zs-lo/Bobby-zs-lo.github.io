@@ -16,6 +16,8 @@ import { CHAPTERS as EVENING } from './larder/story.ts';
 import { magpieMusic } from './magpie/music.ts';
 import { CHAPTERS as CROSSING } from './magpie/story.ts';
 import type { Scenery } from './render/stage.ts';
+import { riderMusic } from './rider/music.ts';
+import { CHAPTERS as AGES } from './rider/story.ts';
 import { starMusic } from './star/music.ts';
 import { CHAPTERS as LIFE } from './star/story.ts';
 
@@ -92,6 +94,12 @@ const angel: World = {
   open: async file => (await import('./angel/scene/world.ts')).createAngel(file),
 };
 
-export const WORLDS: readonly World[] = [castle(), hoard, dive, larder, magpie, star, duel, angel];
+const rider: World = {
+  id: 'rider', name: 'The Hour Rider', line: 'A race back to the first star', chapters: AGES, finished: 'The First Star', allDone: 'All ten ages lie behind the rider', sky: '#1a0f4a', look: 'night',
+  music: riderMusic,
+  open: async file => (await import('./rider/scene/world.ts')).createRider(file),
+};
+
+export const WORLDS: readonly World[] = [castle(), hoard, dive, larder, magpie, star, duel, angel, rider];
 export const isWorld = (id: string): boolean => WORLDS.some(w => w.id === id);
 export const worldOf = (id: string): World => WORLDS.find(w => w.id === id) ?? WORLDS[0]!;

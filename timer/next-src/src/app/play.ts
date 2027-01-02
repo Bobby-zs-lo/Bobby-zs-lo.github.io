@@ -4,6 +4,7 @@ import { Countdown } from '../core/clock.ts';
 import { clearSession, readSession, saveSession } from '../core/session.ts';
 import { BUILD_UP_MS } from '../core/schedule.ts';
 import { SETTLE_MS } from '../core/standstill.ts';
+import { STANDING, stepTravel, travelAt, type Travel } from '../core/travel.ts';
 import type { Store } from './storage.ts';
 
 export type Phase = 'ready' | 'working' | 'paused' | 'finale';
@@ -21,6 +22,10 @@ export interface PlayView {
   readonly finaleMs: number;
   /** How many times faster than a clock the timer runs. */
   readonly rate: number;
+  /** The same way for what has weight, like a rider: core/travel.ts. */
+  readonly rideMs: number;
+  readonly strideMs: number;
+  readonly pace: number;
 }
 export interface PlayOptions {
   readonly storage: Store;
@@ -34,6 +39,8 @@ const UNSETTLE = 0.5;                // after a pause the lead is given back at 
 const FINALE_MISSED_MS = 1_500;      // the first look at the finale came later than this: show it from the start
 const FINALE_SEEN_MS = 5_000;
 const FIRST_DURATION_MS = 300_000;
+/** Further from zero than this, what rides was not seen arriving: then it is there. */
+const UNSEEN_MS = 400;
 /** What the fast-forward button goes through. */
 const RATES = [1, 2, 5, 10] as const;
 
@@ -45,6 +52,7 @@ export class Play {
   #ambientMs = 0;
   #settleMs = 0;
   #stoodAtMs = 0;
+  #travel: Travel = STANDING;
   #finaleFromMs: number | null = null;       // how long after zero somebody first looked
   #seen = false;
   #hushed = false;
@@ -59,6 +67,7 @@ export class Play {
     this.#timer.start();
     if (saved.status === 'paused') { this.#timer.pause(); this.#settleMs = SETTLE_MS; this.#stoodAtMs = this.#timer.elapsed(); }
     this.#timer.poll();
+    this.#travel = travelAt(this.#timer.elapsed(), this.#timer.state === 'running');
   }
 
   get phase(): Phase {
@@ -116,8 +125,9 @@ export class Play {
     this.#timer.poll();
     this.#ambientMs += ms;
     this.#settleMs = this.phase === 'paused' ? Math.min(SETTLE_MS, this.#settleMs + ms) : Math.max(0, this.#settleMs - ms * UNSETTLE);
-    if (this.phase !== 'finale') return;
-    const since = this.#timer.sinceZero();
+    if (this.phase !== 'finale') { this.#travel = stepTravel(this.#travel, { elapsedMs: this.#timer.elapsed(), rate: this.#timer.rate, isRunning: this.phase === 'working' }, ms); return; }
+    const since = this.#timer.sinceZero(), { durationMs } = this.#timer;
+    if (this.#finaleFromMs === null && durationMs - this.#travel.rideMs > UNSEEN_MS) this.#travel = travelAt(durationMs, true);
     this.#finaleFromMs ??= since > FINALE_MISSED_MS ? since : 0;
     if (!this.#seen && since - this.#finaleFromMs >= FINALE_SEEN_MS) { this.#seen = true; clearSession(this.#storage); }
   }
@@ -126,7 +136,7 @@ export class Play {
     const timer = this.#timer, finaleMs = Math.max(0, timer.sinceZero() - (this.#finaleFromMs ?? 0));
     return {
       phase: this.phase, durationMs: timer.durationMs, remainingMs: timer.remaining(), elapsedMs: timer.elapsed(), progress: timer.progress(), rate: timer.rate,
-      ambientMs: this.#ambientMs, settleMs: this.#settleMs, stoodAtMs: this.#stoodAtMs, finaleMs,
+      ambientMs: this.#ambientMs, settleMs: this.#settleMs, stoodAtMs: this.#stoodAtMs, finaleMs, ...this.#travel,
     };
   }
 
@@ -143,6 +153,7 @@ export class Play {
   #renew(durationMs: number): void {
     this.#timer = new Countdown(durationMs, { now: this.#now });
     this.#settleMs = this.#stoodAtMs = 0;
+    this.#travel = STANDING;
     this.#finaleFromMs = null;
     this.#seen = this.#hushed = false;
   }

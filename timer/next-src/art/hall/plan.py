@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 
 # In the order of the menu; this is also their order in the picture of all windows.
-WORLDS = ('castle', 'hoard', 'dive', 'larder', 'magpie', 'star', 'duel', 'angel')
+WORLDS = ('castle', 'hoard', 'dive', 'larder', 'magpie', 'star', 'duel', 'angel', 'rider')
 TILES = 4, 3                                 # columns and rows of that picture
 TILE = 448, 963                              # points of one window
 UPPER_TILE, ROSE_TILE, VAULT_TILE = 9, 10, 11

@@ -208,7 +208,7 @@ def main() -> None:
     meshes = inside(samples) | outside(samples) | people()
     meshes |= {f'{name}-window': window(panes[f'{name}-points'], panes[f'{name}-sizes'], i) for i, name in enumerate(WORLDS)}
     fixed = [name for name in meshes if name.startswith('visitor') or name.endswith('flames')]
-    report = write_glb(str(HERE.parent / 'public' / 'hall.glb'), meshes, ordered=fixed)
+    report = write_glb(str(HERE.parent / 'public' / 'hall.glb'), meshes, ordered=fixed, packed=True)
     sys.stdout.write('\n'.join(f'{name:18} {points:7} points {triangles:7} triangles' for name, points, triangles in report) + '\n')
 
 

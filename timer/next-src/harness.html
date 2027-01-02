@@ -5,6 +5,7 @@
 <body><canvas id="stage"></canvas>
 <script type="module">
   // Test page, not part of the app: the checks in tests/e2e call show(state) and photograph the result. Choose the world with ?world=hoard.
+  import { Play } from './src/app/play.ts';
   import { createStage } from './src/render/stage.ts';
   /** For the duel: window.take = [name of a shot, milliseconds] shows that shot at any time of the timer. */
   const duelTakes = async () => {
@@ -15,9 +16,9 @@
   /** For the hall: window.hall = { where, filmMs, place, ... } says where the visit is. Without it the time tells a whole visit: the film, some windows further (with &hurry past all of them), and in. */
   const hallVisit = async () => {
     const { loadPictures } = await import('./src/hall/pictures.ts'), { FILM_MS } = await import('./src/hall/film.ts'), { WORLDS } = await import('./src/worlds.ts');
-    const { Visit } = await import('./src/hall/visit.ts'), hurry = new URLSearchParams(location.search).has('hurry'), TAP_MS = hurry ? 800 : 1_900, TAPS = hurry ? 7 : 3;
+    const { Visit } = await import('./src/hall/visit.ts'), hurry = new URLSearchParams(location.search).has('hurry'), TAP_MS = hurry ? 800 : 1_900, TAPS = hurry ? 8 : 3;
     const visitAt = ms => {
-      let now = 0; const visit = new Visit({ count: 8, now: () => now }), until = at => { now = Math.min(ms, at); return ms >= at; };
+      let now = 0; const visit = new Visit({ count: 9, now: () => now }), until = at => { now = Math.min(ms, at); return ms >= at; };
       visit.come(0); visit.knock();
       for (let k = 0; k < TAPS; k++) if (until(FILM_MS + k * TAP_MS)) visit.turn(1);
       if (until(FILM_MS + TAPS * TAP_MS + 600)) visit.enter();
@@ -36,6 +37,12 @@
     duel: async () => ({ make: (await import('./src/duel/scene/world.ts')).createDuel, lightAt: (await import('./src/duel/light.ts')).lightAt, more: await duelTakes() }),
     angel: async () => ({ make: (await import('./src/angel/scene/world.ts')).createAngel, lightAt: (await import('./src/angel/light.ts')).lightAt }),
     hall: async () => ({ make: (await import('./src/hall/scene/world.ts')).createHall, lightAt: () => null, more: await hallVisit() }),
+    rider: async () => {
+      const { lightAt } = await import('./src/rider/light.ts'), { flowAt } = await import('./src/rider/flow.ts');
+      // its light belongs to how far the waves have come, not to the time alone
+      const flowOf = at => flowAt({ started: true, durationMs: 300_000, elapsedMs: at * 300_000, rideMs: at * 300_000, finaleMs: 0, calm: false, pace: 1, settleMs: 0, stoodAtMs: 0 });
+      return { make: (await import('./src/rider/scene/world.ts')).createRider, lightAt: at => lightAt(typeof at === 'number' ? flowOf(at) : at) };
+    },
     magpie: async () => ({ make: (await import('./src/magpie/scene/world.ts')).createMagpie, lightAt: (await import('./src/magpie/light.ts')).lightAt }),
   };
   const [file, { make, lightAt, more }] = await Promise.all([fetch(`./${id}.glb`).then(r => r.arrayBuffer()), open[id]()]);
@@ -56,6 +63,12 @@
     window.now = state.ambientMs;
     stage.render(state);
     return stage.facts();
+  };
+  /** A timer with its buttons, as in the app, on a page that has been open for so long. `step` passes time and presses: 'start', 'pause', 'faster'. */
+  window.newPlay = (durationMs, openMs = 0) => {
+    let now = 0; const data = new Map(), play = new Play({ storage: { getItem: k => data.get(k) ?? null, setItem: (k, v) => void data.set(k, v), removeItem: k => void data.delete(k) }, worldId: id, now: () => now });
+    play.choose(durationMs); play.frame(openMs);
+    return { step(ms, presses = []) { now += ms; for (const press of presses) play[press](); play.frame(ms); return play.view(); } };
   };
   show(); window.ready = true;
 </script></body></html>

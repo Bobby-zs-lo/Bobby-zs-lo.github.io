@@ -82,6 +82,16 @@ test('a finale nobody saw is shown from the beginning', () => {
   assert.ok(run(5_000).finaleMs >= 5_000);
 });
 
+test('what rides has arrived at zero too, also when nobody was looking, and does not jump when somebody was', () => {
+  const away = setUp(); away.play.choose(5 * MINUTE); away.play.start(); away.run(MINUTE);
+  away.clock.now += 20 * MINUTE; away.play.frame(16);
+  assert.equal(away.play.view().phase, 'finale');
+  assert.equal(away.play.view().rideMs, 5 * MINUTE); assert.equal(away.play.view().pace, 1);
+  const seen = setUp(); seen.play.choose(MINUTE); seen.play.start(); seen.run(MINUTE - 20, 10);
+  const before = seen.play.view(), after = seen.run(40, 10);
+  assert.equal(after.phase, 'finale'); assert.ok(after.rideMs >= before.rideMs && after.rideMs - before.rideMs < 30);
+});
+
 test('sound keeps the real time while nobody is looking', () => {
   const { play, clock, run } = setUp();
   play.choose(MINUTE); play.start(); run(1_000);

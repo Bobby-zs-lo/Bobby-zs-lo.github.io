@@ -1,0 +1,1 @@
+import{Fi as e,na as t,pa as n}from"./index-CkoTjgdp.js";var r=new n,i=new n,a=new t,o=new e(0,0,0,`YXZ`);function s(e,t){return e.compose(r.set(...t.at),a.setFromEuler(o.set(t.pitch,t.yaw,t.roll)),i.setScalar(t.scale))}export{s as t};

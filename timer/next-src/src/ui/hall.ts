@@ -54,7 +54,7 @@ function connectGlass(glass: HTMLElement, actions: HallActions): void {
 function smallWindow({ name }: WindowText, k: number, count: number, go: (k: number) => void): HTMLButtonElement {
   const b = document.createElement('button');
   b.type = 'button'; b.setAttribute('aria-label', name);
-  b.style.setProperty('--at', String(count > 1 ? k / (count - 1) : 0));
+  b.style.setProperty('--at', String(count > 1 ? k / (count - 1) : 0)); b.style.setProperty('--count', String(count));
   b.append(document.createElement('i'));
   b.addEventListener('click', () => go(k));
   return b;

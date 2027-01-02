@@ -19,6 +19,8 @@ export interface Moment {
   readonly settleMs: number;
   /** What the timer showed when it was last stopped. */
   readonly stoodAtMs: number;
+  /** The same moment for what has weight (core/travel.ts). Without it everything rides exactly with the clock. */
+  readonly rideMs?: number; readonly strideMs?: number; readonly pace?: number;
   /** Reduced motion. */
   readonly calm: boolean;
 }

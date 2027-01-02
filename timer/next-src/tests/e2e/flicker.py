@@ -9,8 +9,9 @@ asks: within any block of 341 x 256 points (10 degrees of sight)
 A block counts as turned only if CLEAR times as many of its spots went one way as the other; else things
 only moved within it. The third rule has no such exception and is stricter than the guideline.
 usage: python tests/e2e/flicker.py "http://localhost:5199/harness.html?world=duel" [format ...] [--minutes=5]
-The opening and the hall take 21 seconds: "...?world=hall" --minutes=0.2. Only the guideline's own two rules judge them: the
-camera glides past fine masonry, where single spots change often although nothing flashes. The third number is still shown.
+The opening and the hall take 21 seconds: "...?world=hall" --minutes=0.2. The hall and The Hour Rider (GLIDES) are judged only by
+the guideline's own two rules: there the camera glides past fine masonry, or land and road rush by, so single spots change often
+although nothing flashes. The third number is still shown.
 """
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -25,6 +26,7 @@ SHARE = 0.25
 CLEAR = 1.5
 FINALE_MS = 9_000
 OVERLAP_MS = 1_000       # every part begins a second early, so that no second is cut in two
+GLIDES = 'hall', 'rider'
 PARTS = 3                # drawn at the same time
 MEASURE = (Path(__file__).parent / 'flicker.js').read_text(encoding='utf-8')
 
@@ -56,7 +58,7 @@ def parts_of(address: str, name: str, duration_ms: float) -> list[Part]:
 def main() -> int:
     minutes = next((float(a.split('=')[1]) for a in sys.argv if a.startswith('--minutes=')), 5.0)
     names = [a for a in sys.argv[2:] if not a.startswith('--')] or list(FORMATS)
-    good, most_often = True, 1.0 if 'world=hall' in sys.argv[1] else SHARE
+    good, most_often = True, 1.0 if any(f'world={name}' in sys.argv[1] for name in GLIDES) else SHARE
     with ProcessPoolExecutor(PARTS) as pool:
         for name in names:
             found = list(pool.map(measure, parts_of(sys.argv[1], name, minutes * 60_000)))

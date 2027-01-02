@@ -10,6 +10,7 @@ import { createMagpie } from '../src/magpie/scene/world.ts';
 import { createHoard } from '../src/hoard/scene/world.ts';
 import { createLarder } from '../src/larder/scene/world.ts';
 import { createDuel } from '../src/duel/scene/world.ts';
+import { createRider } from '../src/rider/scene/world.ts';
 import { createStar } from '../src/star/scene/world.ts';
 import { viewFor } from '../src/render/camera.ts';
 import { free } from '../src/render/free.ts';
@@ -22,8 +23,8 @@ function load(name: string): { file: Buffer; bytes: ArrayBuffer } {
   const file = readFileSync(new URL(`../public/${name}.glb`, import.meta.url));
   return { file, bytes: file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer };
 }
-const WORLDS = [{ name: 'castle', make: createCastle, zipped: 750_000 }, { name: 'hoard', make: createHoard, zipped: 1_400_000 }, { name: 'larder', make: createLarder, zipped: 1_400_000 }, { name: 'dive', make: createDive, zipped: 1_950_000 }, { name: 'magpie', make: createMagpie, zipped: 1_700_000 }, { name: 'star', make: createStar, zipped: 1_550_000 }, { name: 'duel', make: createDuel, zipped: 1_150_000 }, { name: 'angel', make: createAngel, zipped: 800_000 }];
-const WITH_PICTURES = ['dive', 'magpie', 'star', 'duel', 'angel'], MINUTES_5 = 300_000;
+const WORLDS = [{ name: 'castle', make: createCastle, zipped: 750_000 }, { name: 'hoard', make: createHoard, zipped: 1_400_000 }, { name: 'larder', make: createLarder, zipped: 1_400_000 }, { name: 'dive', make: createDive, zipped: 1_950_000 }, { name: 'magpie', make: createMagpie, zipped: 1_700_000 }, { name: 'star', make: createStar, zipped: 1_550_000 }, { name: 'duel', make: createDuel, zipped: 1_150_000 }, { name: 'angel', make: createAngel, zipped: 800_000 }, { name: 'rider', make: createRider, zipped: 1_650_000 }];
+const WITH_PICTURES = ['dive', 'magpie', 'star', 'duel', 'angel', 'rider'], MINUTES_5 = 300_000;
 const moment = (progress: number, finaleMs = 0): Moment => ({
   phase: finaleMs > 0 ? 'finale' : 'working', progress, durationMs: MINUTES_5, elapsedMs: progress * MINUTES_5, ambientMs: progress * MINUTES_5 + finaleMs, finaleMs, settleMs: 0, stoodAtMs: 0, calm: false,
 });
@@ -107,4 +108,24 @@ test('duel: a pause ends the blow like slow motion, and with reduced motion it s
 
 test('something that is not a model file is refused with a clear message', () => {
   assert.throws(() => readModels(new TextEncoder().encode('<!doctype html><html></html>').buffer as ArrayBuffer), /model file/);
+});
+
+/** What art/glb.py does with `packed`: steps from point to point, low bytes first, and corners as steps back from the newest point. */
+function packed(points: readonly (readonly number[])[], ways: readonly (readonly number[])[], corners: readonly number[]): ArrayBuffer {
+  const steps = (rows: readonly (readonly number[])[]): readonly number[] => [0, 1, 2].flatMap(k => rows.map((r, i) => r[k]! - (rows[i - 1]?.[k] ?? 0)));
+  const words = (all: readonly number[]): readonly number[] => [...all.map(v => v & 255), ...all.map(v => (v >> 8) & 255)];
+  let newest = 0; const back = corners.map(c => { const b = newest - c; if (!b) newest++; return b; });
+  const parts = [words(steps(points)), steps(ways).map(v => v & 255), points.flatMap(() => [255, 255, 255, 255]), words(back)].map(p => [...p, ...Array.from({ length: -p.length & 3 }, () => 0)]), sizes = [points.length * 6, points.length * 3, points.length * 4, corners.length * 2];
+  let at = 0; const views = parts.map((p, i) => { const view = { byteOffset: at, byteLength: sizes[i]! }; at += p.length; return view; });
+  const doc = JSON.stringify({ extensionsRequired: ['PIXELTIMER_packed'], nodes: [{ name: 'a', mesh: 0, translation: [0, 0, 0], scale: [32767, 32767, 32767] }], meshes: [{ primitives: [{ attributes: { POSITION: 0, NORMAL: 1, COLOR_0: 2 }, indices: 3 }] }], accessors: views.map((_, bufferView) => ({ bufferView, componentType: 5121, count: 1 })), bufferViews: views });
+  const json = new TextEncoder().encode(doc + ' '.repeat(-doc.length & 3)), file = new Uint8Array(28 + json.length + at), head = new DataView(file.buffer);
+  head.setUint32(0, 0x46546c67, true); head.setUint32(12, json.length, true); file.set(json, 20); file.set(parts.flat(), 28 + json.length);
+  return file.buffer;
+}
+test('a packed file gives back every point, way and corner: falling, across the whole range, and far back', () => {
+  const MANY = 700, points = [[-32767, 32767, 0], [32767, -32767, -1], [-32767, 300, 255], ...Array.from({ length: MANY }, (_, i) => [(i * 7_919) % 65_535 - 32_767, -i * 40, i % 3 - 1])], ways = points.map((_, i) => [i % 2 ? 127 : -127, (i * 37) % 255 - 127, 0]);
+  const corners = [0, 1, 2, ...Array.from({ length: MANY }, (_, i) => [i + 3, i, 0]).flat()], m = readModels(packed(points, ways, corners)).get('a')!;
+  points.forEach((p, v) => p.forEach((want, k) => assert.ok(Math.abs(m.position[v * 3 + k]! - want) < 0.01, `point ${v}: ${m.position[v * 3 + k]} is not ${want}`)));
+  ways.forEach((w, v) => w.forEach((want, k) => assert.equal(m.normal[v * 4 + k], want)));
+  assert.deepEqual([...m.index], corners);
 });

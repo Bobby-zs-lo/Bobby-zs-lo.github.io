@@ -11,7 +11,7 @@ from playwright.sync_api import Browser, CDPSession, Page
 
 SLOWER = (1, 4)
 FILM_MS = 13_300
-WORLD_IDS = ('castle', 'hoard', 'dive', 'larder', 'magpie', 'star', 'duel', 'angel')
+WORLD_IDS = ('castle', 'hoard', 'dive', 'larder', 'magpie', 'star', 'duel', 'angel', 'rider')
 WATCH = """ms => new Promise(done => {
   const times = []; let last = performance.now(), end = last + ms;
   requestAnimationFrame(function look(now) { times.push(now - last); last = now; now < end ? requestAnimationFrame(look) : done(times.slice(2)); });

@@ -19,7 +19,7 @@ PHASE = 'document.body.dataset.phase'
 CLOCK = "document.getElementById('time').textContent"
 WHERE = 'document.body.dataset.hall'       # door, film, hall, entering; nothing once somebody is in a world
 FILM_MS = 13_500
-WORLD_IDS = ('castle', 'hoard', 'dive', 'larder', 'magpie', 'star', 'duel', 'angel')
+WORLD_IDS = ('castle', 'hoard', 'dive', 'larder', 'magpie', 'star', 'duel', 'angel', 'rider')
 SAME = 12                                  # pictures of one world differ by less than this, of two worlds by more
 failures: list[str] = []
 world = 'castle'                           # the one that is tested, from the command line
@@ -309,7 +309,7 @@ def fallback(b: Browser, url: str) -> None:
         check('works with site data blocked', blocked.evaluate(CLOCK) in ('4:59', '4:58') and not wrong, (blocked.evaluate(CLOCK), wrong))
     plain = b.browser_type.launch(channel='chromium', args=['--disable-3d-apis'])
     context = plain.new_context(viewport={'width': 390, 'height': 844}); remember_world(context); page = context.new_page()
-    page.goto(url); page.wait_for_selector(LOADED, timeout=15_000)
+    page.goto(url); page.wait_for_selector(LOADED, timeout=15_000); page.wait_for_selector('#row', timeout=5_000)     # one picture later
     check('without 3D graphics the hall is a plain menu, and says why', page.is_visible('#trouble') and page.evaluate(WHERE) == 'hall' and page.is_visible('#row'))
     through_the_hall(page)
     check('the timer says so too', page.is_visible('#trouble'))
@@ -363,7 +363,7 @@ def to_window(page: Page, window: int) -> None:
 
 
 FRONT = "document.getElementById('window-name').textContent"
-NAMES = ['The Castle', 'The Hoard', 'The Dive', 'The Larder', 'The Magpie Bridge', 'The Star Keeper', 'The Rift Warden', 'The Angel Mech']
+NAMES = ['The Castle', 'The Hoard', 'The Dive', 'The Larder', 'The Magpie Bridge', 'The Star Keeper', 'The Rift Warden', 'The Angel Mech', 'The Hour Rider']
 
 
 def hall(b: Browser, url: str) -> None:
